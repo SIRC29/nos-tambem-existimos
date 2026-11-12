@@ -20,8 +20,11 @@ export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   const key = process.env.YOUTUBE_API_KEY;
-  const q = limpa(req.query && req.query.q, 120);
-  const pageToken = limpa(req.query && req.query.pageToken, 64);
+  // Lê os parâmetros da URL bruta: o req.query da Vercel corrompe acentos (UTF-8 lido como Latin-1).
+  let params; try { params = new URL(req.url || "", "http://localhost").searchParams; } catch (e) { params = new URLSearchParams(); }
+  const q = limpa(params.get("q") || (req.query && req.query.q), 120);
+  const pageToken = limpa(params.get("pageToken") || (req.query && req.query.pageToken), 64);
+  const debug = params.get("debug") === "1";
   if (!q) return res.status(400).json({ error: "bad_request", message: "Informe o parâmetro q." });
   if (!key) return res.status(503).json({ error: "not_configured", message: "Defina a variável de ambiente YOUTUBE_API_KEY." });
 
@@ -30,7 +33,7 @@ export default async function handler(req, res) {
   if (c && Date.now() - c.t < TTL) { res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400"); res.setHeader("X-Cache", "HIT"); return res.status(200).json(c.v); }
 
   try {
-    const sp = new URLSearchParams({ part: "snippet", type: "video", maxResults: String(MAX), q, relevanceLanguage: "pt", regionCode: "BR", safeSearch: "strict", videoEmbeddable: "true", videoSyndicated: "true", order: "relevance", key });
+    const sp = new URLSearchParams({ part: "snippet", type: "video", maxResults: String(MAX), q, relevanceLanguage: "pt", regionCode: "BR", safeSearch: "moderate", videoEmbeddable: "true", videoSyndicated: "true", order: "relevance", key });
     if (pageToken) sp.set("pageToken", pageToken);
     const r1 = await fetch("https://www.googleapis.com/youtube/v3/search?" + sp);
     const j1 = await r1.json();
@@ -57,7 +60,7 @@ export default async function handler(req, res) {
       };
     }).filter(v => v.embeddable);
     const out = { items, nextPageToken: j1.nextPageToken || null, total: (j1.pageInfo && j1.pageInfo.totalResults) || items.length };
-    if (req.query && req.query.debug === "1") return res.status(200).json({ q, buscados: ids.length, detalhes: Object.keys(detalhes).length, embeddable: ids.map(id => (detalhes[id] && detalhes[id].status) ? detalhes[id].status.embeddable : null), titulos: (j1.items || []).map(i => i.snippet && i.snippet.title), erroDetalhes: erroDetalhes || null });
+    if (debug) return res.status(200).json({ q, buscados: ids.length, detalhes: Object.keys(detalhes).length, embeddable: ids.map(id => (detalhes[id] && detalhes[id].status) ? detalhes[id].status.embeddable : null), titulos: (j1.items || []).map(i => i.snippet && i.snippet.title), erroDetalhes: erroDetalhes || null });
     CACHE.set(k, { t: Date.now(), v: out });
     if (CACHE.size > 300) CACHE.delete(CACHE.keys().next().value);
     res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");

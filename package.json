@@ -1,0 +1,11 @@
+{
+  "name": "nos-tambem-existimos",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Plataforma educativa sobre consciência negra: HQ, museu digital, quiz, vídeos, linha do tempo e histórias interativas.",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev/serve.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

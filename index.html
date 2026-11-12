@@ -1,0 +1,721 @@
+<title>Nós Também Existimos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Work+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: cartaz de manifesto — hero tipográfico, sete falas em blocos alternados (arte à esquerda / texto à direita), fecho coletivo em destaque, modo apresentação em tela cheia. */
+:root{
+  --bg:#15110E;        /* preto quente */
+  --bg2:#1F1915;       /* painel */
+  --bg3:#2A221C;       /* painel elevado */
+  --fg:#F4ECDD;        /* marfim */
+  --muted:#B9AA94;     /* texto secundário */
+  --gold:#E3A62E;      /* ouro */
+  --terra:#D45A36;     /* terracota */
+  --band:#E3A62E;      /* ouro da faixa final, botões e avatar; igual nos dois temas */
+  --on-band:#15110E;   /* texto sobre --band */
+  --green:#2E9460;     /* verde */
+  --skin:#5A3A26;      /* pele - silhuetas */
+  --line:rgba(244,236,221,.14);
+  --shadow:0 20px 60px rgba(0,0,0,.45);
+  --display:"Big Shoulders Display","Impact","Arial Narrow",sans-serif;
+  --body:"Work Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#F7F1E6; --bg2:#FFFFFF; --bg3:#EFE6D6; --fg:#1B1511; --muted:#6B5E4F;
+    --gold:#8A5E06; --terra:#B4432A; --green:#237A4C; --skin:#4A2E1D;
+    --line:rgba(27,21,17,.14); --shadow:0 18px 50px rgba(60,40,20,.14);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F7F1E6; --bg2:#FFFFFF; --bg3:#EFE6D6; --fg:#1B1511; --muted:#6B5E4F;
+  --gold:#8A5E06; --terra:#B4432A; --green:#237A4C; --skin:#4A2E1D;
+  --line:rgba(27,21,17,.14); --shadow:0 18px 50px rgba(60,40,20,.14);
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:var(--body);font-size:17px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+img,svg{max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);line-height:.95;margin:0;text-wrap:balance;letter-spacing:.005em}
+p{margin:0}
+.wrap{
+  max-width:1100px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.eyebrow{
+  font-family:var(--body);font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+}
+
+/* faixa pan-africana */
+.faixa{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;height:6px}
+.faixa span:nth-child(1){background:var(--terra)}
+.faixa span:nth-child(2){background:var(--fg)}
+.faixa span:nth-child(3){background:var(--green)}
+.faixa span:nth-child(4){background:var(--gold)}
+
+/* nav */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.nav{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:9;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.nav .wrap{display:flex;align-items:center;gap:18px;padding-block:10px}
+.marca{font-family:var(--display);font-weight:900;font-size:1.25rem;letter-spacing:.02em;white-space:nowrap;text-decoration:none}
+.marca b{color:var(--gold)}
+.nomes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+.nomes::-webkit-scrollbar{display:none}
+.nomes a{
+  font-size:.8rem;font-weight:600;text-decoration:none;white-space:nowrap;
+  padding:6px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);
+}
+.nomes a:hover,.nomes a:focus-visible{color:var(--fg);border-color:var(--gold);outline:none}
+.btn{
+  font:600 .85rem var(--body);cursor:pointer;border:0;border-radius:999px;padding:9px 16px;
+  background:var(--band);color:var(--on-band);white-space:nowrap;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+
+/* hero */
+.hero{padding-block:clamp(40px,8vw,96px) clamp(32px,6vw,72px);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{
+  font-size:clamp(4.2rem,13vw,10.5rem);font-weight:900;text-transform:uppercase;line-height:.86;
+}
+.hero h1 .tb{display:block;color:var(--gold)}
+.hero .kicker{margin-top:20px;font-weight:600;font-size:1.2rem;color:var(--gold);max-width:30ch}
+.hero .sub{margin-top:12px;font-size:1.15rem;color:var(--muted);max-width:34ch}
+.hero .dados{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:28px;font-variant-numeric:tabular-nums}
+.hero .dados div{display:grid;gap:2px}
+.hero .dados strong{font-family:var(--display);font-size:2rem;font-weight:800;line-height:1}
+.hero .dados small{color:var(--muted);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.hero figure{margin:0;min-width:0}
+.hero svg{display:block;width:100%;height:auto}
+.hero .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+
+/* proposta */
+.proposta{padding-block:clamp(28px,5vw,56px)}
+.proposta .wrap{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.proposta h2{font-size:clamp(2.4rem,5vw,3.6rem);font-weight:800;text-transform:uppercase}
+.proposta p{color:var(--muted);max-width:60ch}
+.proposta p+p{margin-top:12px}
+.roteiro{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2)}
+.roteiro a{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 16px;text-decoration:none;border-bottom:1px solid var(--line);font-size:.95rem}
+.roteiro a:last-child{border-bottom:0}
+.roteiro a:hover{background:var(--bg3)}
+.roteiro .n{font-family:var(--display);font-weight:800;font-size:1.4rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.roteiro .t{color:var(--muted);font-size:.85rem}
+.roteiro .todos .n{color:var(--terra)}
+
+/* consciência negra */
+.data{padding-block:clamp(40px,7vw,80px);border-top:1px solid var(--line)}
+.data .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,56px);align-items:center}
+.data figure{margin:0;min-width:0}
+.data img{display:block;width:100%;height:auto;border-radius:18px;aspect-ratio:3/4;object-fit:cover;max-width:100%}
+.data figcaption{font-size:.78rem;color:var(--muted);margin-top:8px}
+.data h2{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:900;text-transform:uppercase}
+.data h2 b{color:var(--gold)}
+.data .lead{font-size:1.15rem;margin-top:14px;max-width:58ch}
+.marcos{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px}
+.marcos li{display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:start;padding-top:14px;border-top:1px solid var(--line)}
+.marcos .ano{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.marcos p{color:var(--muted);font-size:.98rem;min-width:0}
+.marcos strong{color:var(--fg);display:block;font-weight:600}
+
+.galeria{padding-block:clamp(40px,7vw,80px);background:var(--bg2);border-top:1px solid var(--line)}
+.galeria h2{font-size:clamp(2.4rem,5vw,3.6rem);font-weight:800;text-transform:uppercase}
+.galeria .lead{color:var(--muted);max-width:60ch;margin-top:10px}
+.rostos{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 18px}
+.rostos li{min-width:0;display:grid;gap:8px;align-content:start;scroll-margin-top:90px}
+.rostos img{display:block;width:100%;max-width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:14px;background:var(--bg3)}
+.rostos h3{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1;margin-top:4px}
+.rostos .anos{font-size:.8rem;color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.rostos p{font-size:.92rem;color:var(--muted);line-height:1.5}
+.rostos li:target img{outline:3px solid var(--gold);outline-offset:4px}
+
+.ref{display:flex;align-items:center;gap:12px;margin-top:22px;padding:10px 14px 10px 10px;border:1px solid var(--line);border-radius:16px;text-decoration:none;max-width:54ch}
+.ref img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none}
+.ref span{font-size:.92rem;line-height:1.45;min-width:0}
+.ref small{display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.ref strong{font-weight:600}
+.ref:hover,.ref:focus-visible{border-color:var(--gold);outline:none}
+
+.creditos{font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:14px}
+.creditos a{color:var(--muted)}
+@media (max-width:860px){ .rostos{grid-template-columns:repeat(2,1fr)} .data .wrap{grid-template-columns:1fr} .data figure{max-width:420px} }
+
+/* falas */
+.falas{display:grid;gap:0}
+.fala{padding-block:clamp(40px,7vw,88px);border-top:1px solid var(--line)}
+.fala:nth-child(even){background:var(--bg2)}
+.fala .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,5vw,64px);align-items:center}
+.fala:nth-child(even) .wrap figure{order:2}
+.fala figure{margin:0;min-width:0}
+.fala svg{display:block;width:100%;height:auto;border-radius:18px}
+.quem{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.avatar{
+  width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-family:var(--display);font-weight:900;font-size:2rem;color:#15110E;
+  background:var(--band);color:var(--on-band);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--band);
+}
+.avatar.terra{background:var(--terra);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--terra);color:var(--fg)}
+.avatar.green{background:var(--green);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--green);color:var(--fg)}
+.avatar.ivory{background:var(--fg);box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--fg);color:var(--bg)}
+.fala:nth-child(even) .avatar{box-shadow:0 0 0 4px var(--bg2),0 0 0 6px currentColor}
+.quem .num{display:block;font-size:.75rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.quem h2{font-size:clamp(2.6rem,5vw,4rem);font-weight:900;text-transform:uppercase}
+.quem .tema{color:var(--gold);font-weight:600;font-size:1rem;margin-top:2px}
+.texto{min-width:0}
+.texto p.l{font-size:1.15rem;max-width:58ch}
+.texto p.l+p.l{margin-top:14px}
+.chave{
+  margin-top:26px;padding-top:18px;border-top:1px solid var(--line);max-width:26ch;color:var(--gold);
+  font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.15;text-wrap:balance;
+}
+.fala.terra .chave,.fala.terra .quem .tema,.slide-in.terra .chave,.slide-in.terra .quem .tema{color:var(--terra)}
+.fala.green .chave,.fala.green .quem .tema,.slide-in.green .chave,.slide-in.green .quem .tema{color:var(--green)}
+
+/* encerramento */
+.todos{padding-block:clamp(56px,9vw,120px);background:var(--band);color:var(--on-band);position:relative;overflow:hidden}
+.todos .wrap{position:relative;display:grid;gap:20px;text-align:center;justify-items:center}
+.todos .eyebrow{color:var(--on-band);opacity:.8}
+.todos blockquote{
+  margin:0;font-family:var(--display);font-weight:800;
+  font-size:clamp(2rem,5.2vw,4.4rem);line-height:1.08;max-width:22ch;text-wrap:balance;
+}
+.todos .grito{font-size:clamp(3.4rem,10vw,8rem);line-height:.9;margin-top:18px;font-weight:900;letter-spacing:.01em}
+.todos .lema{font-weight:600;font-size:1.15rem;max-width:40ch;opacity:.85}
+.todos svg.fundo{position:absolute;inset:auto -40px -60px auto;width:min(60vw,520px);opacity:.14;pointer-events:none}
+
+/* dicas */
+.dicas{padding-block:clamp(36px,6vw,72px)}
+.dicas h2{font-size:clamp(2.2rem,4.5vw,3.2rem);font-weight:800;text-transform:uppercase;margin-bottom:22px}
+.dicas ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dicas li{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.dicas li strong{display:block;font-family:var(--display);font-weight:800;font-size:1.5rem;margin-bottom:6px}
+.dicas li p{color:var(--muted);font-size:.95rem}
+
+footer{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+/* modo apresentação */
+.modo{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--fg);display:grid;grid-template-rows:auto 1fr auto}
+.modo .top,.modo .bot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.modo .top{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:12px;border-bottom:1px solid var(--line)}
+.modo .bot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-top:12px;border-top:1px solid var(--line)}
+.modo .contador{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem}
+.modo .slide{
+  overflow:auto;display:grid;place-items:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px;
+}
+.slide-in{width:100%;max-width:1100px;display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:center}
+.slide-in figure{margin:0;min-width:0}
+.slide-in svg{display:block;width:100%;height:auto;border-radius:18px}
+.slide-in .texto p.l{font-size:clamp(1.25rem,2.2vw,1.9rem);max-width:none;line-height:1.45}
+.slide-in .chave{font-size:clamp(2rem,4vw,3.4rem)}
+.slide-in.capa,.slide-in.fim{grid-template-columns:1fr;text-align:center;justify-items:center}
+.slide-in.capa h1{font-size:clamp(4rem,14vw,12rem);text-transform:uppercase;line-height:.86;font-weight:900}
+.slide-in.capa h1 .tb{display:block;color:var(--gold)}
+.slide-in.capa .kicker{color:var(--gold);font-weight:600;font-size:1.4rem;margin-top:18px}
+.slide-in.capa p{color:var(--muted);font-size:1.3rem;margin-top:10px}
+.slide-in.fim blockquote{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(2rem,5.5vw,4.6rem);line-height:1.08;max-width:22ch;color:var(--gold)}
+.slide-in.fim .grito{font-family:var(--display);font-weight:900;font-size:clamp(3rem,11vw,9rem);line-height:.9;margin-top:24px;text-transform:uppercase}
+.slide-in.fim .lema{color:var(--muted);font-size:1.2rem;margin-top:12px}
+.setas{display:flex;gap:8px}
+.ponto{display:flex;gap:6px}
+.ponto i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.ponto i.on{background:var(--gold)}
+
+@media (max-width:860px){
+  .hero .wrap,.proposta .wrap,.fala .wrap,.slide-in{grid-template-columns:1fr}
+  .fala:nth-child(even) .wrap figure{order:0}
+  .hero figure{order:-1}
+  .dicas ul{grid-template-columns:1fr}
+  .nav .wrap .btn{display:none}
+  .slide-in figure{max-width:360px;margin:0 auto}
+}
+</style>
+
+<div class="faixa" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+<nav class="nav" aria-label="Participantes">
+  <div class="wrap">
+    <a class="marca" href="#topo">NÓS <b>TAMBÉM</b> EXISTIMOS</a>
+    <div class="nomes">
+      <a href="#consciencia">20 de novembro</a><a href="#rostos">Rostos</a><a href="#francisco">Francisco</a><a href="#gabriel">Gabriel</a><a href="#fernanda">Fernanda</a><a href="#jv">JV</a><a href="#luan">Luan</a><a href="#cristiano">Cristiano</a><a href="#adriana">Adriana</a><a href="#todos">Todos</a>
+    </div>
+    <button class="btn" type="button" data-abrir>Modo apresentação</button>
+  </div>
+</nav>
+
+<header class="hero" id="topo">
+  <div class="wrap">
+    <div>
+      <h1>Nós <span class="tb">também</span> existimos</h1>
+      <p class="kicker">Representatividade negra e combate ao racismo</p>
+      <p class="sub">Uma apresentação em sete vozes sobre história, identidade, cultura e o direito de ser protagonista.</p>
+      <div class="dados">
+        <div><strong>7</strong><small>participantes</small></div>
+        <div><strong>5–7</strong><small>minutos</small></div>
+        <div><strong>1</strong><small>mensagem</small></div>
+      </div>
+      <div class="acoes">
+        <button class="btn" type="button" data-abrir>Abrir modo apresentação</button>
+        <a class="btn ghost" href="#francisco" style="text-decoration:none">Ler o roteiro</a>
+      </div>
+    </div>
+    <figure aria-label="Sete silhuetas lado a lado sobre uma faixa colorida">
+      <svg viewBox="0 0 520 420" role="img" aria-hidden="true">
+        <defs>
+          <pattern id="pt" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="none"/><path d="M0 7h14M7 0v14" stroke="var(--gold)" stroke-opacity=".25" stroke-width="1"/></pattern>
+        </defs>
+        <rect x="0" y="0" width="520" height="420" rx="24" fill="var(--bg2)"/>
+        <rect x="0" y="0" width="520" height="420" rx="24" fill="url(#pt)"/>
+        <circle cx="400" cy="110" r="78" fill="var(--gold)"/>
+        <g>
+          <!-- figura 1 -->
+          <circle cx="70" cy="200" r="30" fill="var(--skin)"/><path d="M28 300c0-28 18-48 42-48s42 20 42 48v28H28z" fill="var(--terra)"/>
+          <!-- figura 2 -->
+          <circle cx="140" cy="186" r="33" fill="var(--skin)"/><path d="M92 300c0-32 20-54 48-54s48 22 48 54v28H92z" fill="var(--green)"/>
+          <!-- figura 3 (turbante) -->
+          <path d="M178 170c6-26 28-40 44-40s38 12 44 40c-10 10-30 14-44 14s-34-4-44-14z" fill="var(--gold)"/>
+          <circle cx="222" cy="200" r="31" fill="var(--skin)"/><path d="M176 300c0-30 19-50 46-50s46 20 46 50v28h-92z" fill="var(--fg)"/>
+          <!-- figura 4 -->
+          <circle cx="300" cy="180" r="36" fill="var(--skin)"/><path d="M250 300c0-34 22-56 50-56s50 22 50 56v28h-100z" fill="var(--gold)"/>
+          <!-- figura 5 -->
+          <circle cx="376" cy="196" r="31" fill="var(--skin)"/><path d="M330 300c0-30 19-50 46-50s46 20 46 50v28h-92z" fill="var(--terra)"/>
+          <!-- figura 6 -->
+          <circle cx="446" cy="204" r="28" fill="var(--skin)"/><path d="M406 300c0-27 17-46 40-46s40 19 40 46v28h-80z" fill="var(--green)"/>
+          <!-- figura 7 (criança, à frente) -->
+          <circle cx="112" cy="268" r="22" fill="var(--skin)"/><path d="M82 328c0-20 13-34 30-34s30 14 30 34v10H82z" fill="var(--fg)"/>
+        </g>
+        <rect x="0" y="328" width="520" height="92" fill="var(--bg3)"/>
+        <g>
+          <rect x="0" y="328" width="130" height="10" fill="var(--terra)"/>
+          <rect x="130" y="328" width="130" height="10" fill="var(--fg)"/>
+          <rect x="260" y="328" width="130" height="10" fill="var(--green)"/>
+          <rect x="390" y="328" width="130" height="10" fill="var(--gold)"/>
+        </g>
+        <text x="30" y="392" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="46" fill="var(--fg)" letter-spacing="1">TODOS PODEM SER PROTAGONISTAS</text>
+      </svg>
+    </figure>
+  </div>
+</header>
+
+<section class="proposta">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">A proposta</p>
+      <h2>Sete vozes, uma mensagem</h2>
+      <p style="margin-top:14px">Esta apresentação resume a história original mantendo a mensagem principal. As falas são curtas e reflexivas, distribuídas de forma equilibrada entre os sete participantes.</p>
+      <p>Cada pessoa apresenta um tema. Juntas, as falas formam um só argumento: conhecer e contar a história negra é também combater o racismo.</p>
+    </div>
+    <div class="roteiro" aria-label="Ordem das falas">
+      <a href="#francisco"><span class="n">1</span><span>Francisco</span><span class="t">Representatividade</span></a>
+      <a href="#gabriel"><span class="n">2</span><span>Gabriel</span><span class="t">História e identidade</span></a>
+      <a href="#fernanda"><span class="n">3</span><span>Fernanda</span><span class="t">Mulheres negras</span></a>
+      <a href="#jv"><span class="n">4</span><span>JV</span><span class="t">O racismo no cotidiano</span></a>
+      <a href="#luan"><span class="n">5</span><span>Luan</span><span class="t">Cultura e representatividade</span></a>
+      <a href="#cristiano"><span class="n">6</span><span>Cristiano</span><span class="t">Igualdade de oportunidades</span></a>
+      <a href="#adriana"><span class="n">7</span><span>Adriana</span><span class="t">Encerramento</span></a>
+      <a href="#todos" class="todos"><span class="n">★</span><span>Todos juntos</span><span class="t">Fecho coletivo</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="data" id="consciencia">
+  <div class="wrap">
+    <figure>
+      <img src="img/zumbi.jpg" alt="Pintura de Zumbi dos Palmares, de Antônio Parreiras: um homem negro de camisa vermelha segurando uma lança" width="640" height="853">
+      <figcaption>Zumbi dos Palmares, pintura de Antônio Parreiras (1927). Domínio público.</figcaption>
+    </figure>
+    <div>
+      <h2>20 de <b>novembro</b></h2>
+      <p class="lead">O Dia da Consciência Negra lembra a morte de Zumbi, líder do Quilombo dos Palmares, e celebra a história, a cultura e a luta da população negra no Brasil.</p>
+      <ul class="marcos">
+        <li><span class="ano">1695</span><p><strong>Morte de Zumbi dos Palmares</strong>Em 20 de novembro, Zumbi é morto em uma emboscada. Palmares resistiu por quase um século como o maior quilombo das Américas.</p></li>
+        <li><span class="ano">2003</span><p><strong>Lei 10.639</strong>Torna obrigatório o ensino de história e cultura afro-brasileira nas escolas. É também por isso que esta apresentação acontece na nossa escola.</p></li>
+        <li><span class="ano">2011</span><p><strong>Dia Nacional de Zumbi e da Consciência Negra</strong>A Lei 12.519 oficializa a data em todo o país.</p></li>
+        <li><span class="ano">2023</span><p><strong>Feriado nacional</strong>A Lei 14.759 transforma o 20 de novembro em feriado em todo o Brasil.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="galeria" id="rostos">
+  <div class="wrap">
+    <p class="eyebrow">Consciência negra</p>
+    <h2>Rostos que abriram caminho</h2>
+    <p class="lead">Escritores, cientistas, artistas e líderes negros que fizeram a história do Brasil. Cada fala da apresentação lembra uma dessas pessoas.</p>
+    <ul class="rostos">
+      <li id="p-zumbi"><img src="img/zumbi.jpg" alt="Zumbi dos Palmares" width="640" height="853"><h3>Zumbi dos Palmares</h3><span class="anos">c. 1655 – 1695</span><p>Líder do Quilombo dos Palmares. Sua morte, em 20 de novembro, deu origem ao Dia da Consciência Negra.</p></li>
+      <li id="p-luiz-gama"><img src="img/luiz-gama.jpg" alt="Luiz Gama" width="640" height="807"><h3>Luiz Gama</h3><span class="anos">1830 – 1882</span><p>Vendido como escravizado na infância, tornou-se advogado e libertou centenas de pessoas na justiça.</p></li>
+      <li id="p-machado"><img src="img/machado.jpg" alt="Machado de Assis" width="640" height="863"><h3>Machado de Assis</h3><span class="anos">1839 – 1908</span><p>Fundador da Academia Brasileira de Letras e um dos maiores escritores da língua portuguesa.</p></li>
+      <li id="p-cruz-e-sousa"><img src="img/cruz-e-sousa.jpg" alt="Cruz e Sousa" width="640" height="734"><h3>Cruz e Sousa</h3><span class="anos">1861 – 1898</span><p>Poeta nascido em Desterro, hoje Florianópolis. O maior nome do Simbolismo brasileiro.</p></li>
+      <li id="p-carolina"><img src="img/carolina.jpg" alt="Carolina Maria de Jesus" width="640" height="767"><h3>Carolina Maria de Jesus</h3><span class="anos">1914 – 1977</span><p>Escreveu “Quarto de Despejo” em cadernos recolhidos do lixo, na favela do Canindé, em São Paulo.</p></li>
+      <li id="p-abdias"><img src="img/abdias.jpg" alt="Abdias do Nascimento" width="640" height="787"><h3>Abdias do Nascimento</h3><span class="anos">1914 – 2011</span><p>Fundou o Teatro Experimental do Negro em 1944. Artista, professor e senador.</p></li>
+      <li id="p-lelia"><img src="img/lelia.jpg" alt="Lélia Gonzalez" width="640" height="434" style="object-position:50% 35%"><h3>Lélia Gonzalez</h3><span class="anos">1935 – 1994</span><p>Antropóloga e professora, uma das fundadoras do Movimento Negro Unificado.</p></li>
+      <li id="p-milton"><img src="img/milton.jpg" alt="Milton Santos" width="640" height="732"><h3>Milton Santos</h3><span class="anos">1926 – 2001</span><p>Geógrafo. Único brasileiro a receber o Prêmio Vautrin Lud, considerado o Nobel da Geografia.</p></li>
+      <li id="p-ruth"><img src="img/ruth.jpg" alt="Ruth de Souza" width="640" height="791"><h3>Ruth de Souza</h3><span class="anos">1921 – 2019</span><p>Primeira atriz negra a atuar no Theatro Municipal do Rio, em 1945, e indicada ao Festival de Veneza em 1954.</p></li>
+      <li id="p-elza"><img src="img/elza.jpg" alt="Elza Soares" width="640" height="421" style="object-position:50% 25%"><h3>Elza Soares</h3><span class="anos">1930 – 2022</span><p>Cantora. Eleita a cantora brasileira do milênio pela rádio BBC em 1999.</p></li>
+      <li id="p-marielle"><img src="img/marielle.jpg" alt="Marielle Franco" width="640" height="818"><h3>Marielle Franco</h3><span class="anos">1979 – 2018</span><p>Vereadora do Rio de Janeiro e defensora dos direitos humanos, assassinada em 2018.</p></li>
+      <li id="p-conceicao"><img src="img/conceicao.jpg" alt="Conceição Evaristo" width="640" height="427" style="object-position:65% 30%"><h3>Conceição Evaristo</h3><span class="anos">1946</span><p>Escritora mineira, criadora do conceito de “escrevivência”: escrever a partir da própria vida.</p></li>
+    </ul>
+  </div>
+</section>
+
+<main class="falas">
+
+  <section class="fala" id="francisco" data-num="1" data-nome="Francisco" data-tema="Representatividade">
+    <div class="wrap">
+      <figure aria-label="Uma pessoa sob a luz do palco, dentro de uma tela">
+        <svg viewBox="0 0 320 240" aria-hidden="true">
+          <rect width="320" height="240" fill="var(--bg3)"/>
+          <rect x="34" y="26" width="252" height="168" rx="12" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+          <path d="M160 40 L96 194 H224 Z" fill="var(--gold)" fill-opacity=".22"/>
+          <circle cx="160" cy="104" r="22" fill="var(--skin)"/>
+          <path d="M126 194c0-24 15-42 34-42s34 18 34 42z" fill="var(--gold)"/>
+          <circle cx="78" cy="60" r="3" fill="var(--fg)"/><circle cx="244" cy="74" r="3" fill="var(--fg)"/><circle cx="256" cy="52" r="2" fill="var(--fg)"/><circle cx="62" cy="96" r="2" fill="var(--fg)"/>
+          <rect x="132" y="206" width="56" height="8" rx="4" fill="var(--fg)" fill-opacity=".4"/>
+        </svg>
+      </figure>
+      <div class="texto">
+        <div class="quem">
+          <span class="avatar">F</span>
+          <div><span class="num">Fala 1</span><h2>Francisco</h2><p class="tema">Representatividade</p></div>
+        </div>
+        <p class="l">Durante muito tempo, pessoas negras tiveram pouca representatividade em filmes, jogos e outras formas de entretenimento.</p>
+        <p class="l">Quando encontramos personagens que se parecem conosco e compartilham nossas histórias, percebemos que também temos espaço e importância.</p>
+        <p class="chave">Representatividade significa mostrar que todos podem ser protagonistas.</p>
+        <a class="ref" href="#p-ruth"><img src="img/ruth.jpg" alt=""><span><small>Para lembrar</small><strong>Ruth de Souza</strong> foi a primeira atriz negra a subir ao palco do Theatro Municipal do Rio, em 1945.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="fala terra" id="gabriel" data-num="2" data-nome="Gabriel" data-tema="História e identidade">
+    <div class="wrap">
+      <figure aria-label="Um sol nascendo atrás de gerações que caminham juntas">
+        <svg viewBox="0 0 320 240" aria-hidden="true">
+          <rect width="320" height="240" fill="var(--bg3)"/>
+          <g stroke="var(--gold)" stroke-width="3" stroke-linecap="round" opacity=".8">
+            <path d="M160 36v-16M203 54l11-11M117 54l-11-11M224 96h16M80 96H64"/>
+          </g>
+          <circle cx="160" cy="100" r="44" fill="var(--gold)"/>
+          <rect x="0" y="150" width="320" height="90" fill="var(--terra)"/>
+          <g fill="var(--skin)">
+            <circle cx="96" cy="124" r="12" opacity=".45"/><circle cx="124" cy="118" r="14" opacity=".65"/><circle cx="158" cy="112" r="16" opacity=".85"/><circle cx="198" cy="118" r="14" opacity=".65"/><circle cx="228" cy="124" r="12" opacity=".45"/>
+          </g>
+          <g fill="var(--bg)">
+            <path d="M78 164c0-14 8-24 18-24s18 10 18 24z" opacity=".45"/>
+            <path d="M103 164c0-16 9-28 21-28s21 12 21 28z" opacity=".65"/>
+            <path d="M134 164c0-18 11-32 24-32s24 14 24 32z" opacity=".9"/>
+            <path d="M177 164c0-16 9-28 21-28s21 12 21 28z" opacity=".65"/>
+            <path d="M210 164c0-14 8-24 18-24s18 10 18 24z" opacity=".45"/>
+          </g>
+          <path d="M40 206h240" stroke="var(--fg)" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 8"/>
+          <text x="40" y="228" font-family="Work Sans, sans-serif" font-size="11" font-weight="600" fill="var(--fg)" letter-spacing="2">PASSADO</text>
+          <text x="280" y="228" text-anchor="end" font-family="Work Sans, sans-serif" font-size="11" font-weight="600" fill="var(--fg)" letter-spacing="2">FUTURO</text>
+        </svg>
+      </figure>
+      <div class="texto">
+        <div class="quem">
+          <span class="avatar terra">G</span>
+          <div><span class="num">Fala 2</span><h2>Gabriel</h2><p class="tema">História e identidade</p></div>
+        </div>
+        <p class="l">A história da população negra é marcada por lutas, conquistas, cultura e resistência.</p>
+        <p class="l">Precisamos conhecer e valorizar essa história, reconhecendo as contribuições de pessoas negras para a construção da sociedade.</p>
+        <p class="chave">Conhecer o passado é essencial para construir um futuro melhor.</p>
+        <a class="ref" href="#p-zumbi"><img src="img/zumbi.jpg" alt=""><span><small>Para lembrar</small><strong>Zumbi dos Palmares</strong> liderou o maior quilombo das Américas. Sua morte, em 20 de novembro de 1695, marca o Dia da Consciência Negra.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="fala" id="fernanda" data-num="3" data-nome="Fernanda" data-tema="Mulheres negras">
+    <div class="wrap">
+      <figure aria-label="Perfil de uma mulher negra com turbante dourado">
+        <svg viewBox="0 0 320 240" aria-hidden="true">
+          <rect width="320" height="240" fill="var(--bg3)"/>
+          <circle cx="160" cy="130" r="92" fill="var(--gold)" fill-opacity=".18"/>
+          <path d="M98 240c0-40 26-66 62-66s62 26 62 66z" fill="var(--terra)"/>
+          <rect x="146" y="150" width="28" height="36" fill="var(--skin)"/>
+          <circle cx="160" cy="120" r="44" fill="var(--skin)"/>
+          <path d="M106 112c4-40 28-62 54-62s50 22 54 62c-12-10-30-16-54-16s-42 6-54 16z" fill="var(--gold)"/>
+          <path d="M118 84c10-14 26-20 42-20s32 6 42 20" stroke="var(--terra)" stroke-width="6" fill="none"/>
+          <path d="M128 70c8-10 20-14 32-14s24 4 32 14" stroke="var(--green)" stroke-width="5" fill="none"/>
+          <path d="M170 52c10-16 24-18 34-10-8 2-14 10-18 20z" fill="var(--gold)"/>
+          <circle cx="202" cy="138" r="7" fill="var(--gold)"/>
+          <circle cx="118" cy="138" r="7" fill="var(--gold)"/>
+        </svg>
+      </figure>
+      <div class="texto">
+        <div class="quem">
+          <span class="avatar ivory">F</span>
+          <div><span class="num">Fala 3</span><h2>Fernanda</h2><p class="tema">Mulheres negras</p></div>
+        </div>
+        <p class="l">As mulheres negras enfrentam preconceitos relacionados à cor da pele e ao gênero.</p>
+        <p class="l">Elas merecem respeito, reconhecimento e oportunidades em todos os espaços, seja na educação, na ciência, na política, nos esportes ou nas artes.</p>
+        <p class="chave">Ninguém deve precisar provar que merece respeito.</p>
+        <a class="ref" href="#p-carolina"><img src="img/carolina.jpg" alt=""><span><small>Para lembrar</small><strong>Carolina Maria de Jesus</strong> escreveu um dos livros brasileiros mais traduzidos do mundo em cadernos recolhidos do lixo.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="fala green" id="jv" data-num="4" data-nome="JV" data-tema="O racismo no cotidiano">
+    <div class="wrap">
+      <figure aria-label="Uma mão levantada diante de um comentário riscado">
+        <svg viewBox="0 0 320 240" aria-hidden="true">
+          <rect width="320" height="240" fill="var(--bg3)"/>
+          <path d="M40 48h130a12 12 0 0 1 12 12v44a12 12 0 0 1-12 12H84l-22 20v-20H40a12 12 0 0 1-12-12V60a12 12 0 0 1 12-12z" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+          <g stroke="var(--muted)" stroke-width="5" stroke-linecap="round"><path d="M52 72h90M52 92h60"/></g>
+          <path d="M44 56l122 54M166 56L44 110" stroke="var(--terra)" stroke-width="6" stroke-linecap="round"/>
+          <g fill="var(--skin)">
+            <rect x="214" y="104" width="64" height="76" rx="18"/>
+            <rect x="214" y="56" width="14" height="70" rx="7"/>
+            <rect x="232" y="42" width="14" height="84" rx="7"/>
+            <rect x="250" y="48" width="14" height="78" rx="7"/>
+            <rect x="268" y="64" width="12" height="64" rx="6"/>
+            <path d="M214 150c-14-4-26-18-28-32-2-10 10-12 16-4l12 18z"/>
+          </g>
+          <rect x="218" y="180" width="56" height="50" rx="10" fill="var(--green)"/>
+          <text x="60" y="222" font-family="Work Sans, sans-serif" font-size="12" font-weight="600" fill="var(--fg)" letter-spacing="2">NÃO É BRINCADEIRA</text>
+        </svg>
+      </figure>
+      <div class="texto">
+        <div class="quem">
+          <span class="avatar green">JV</span>
+          <div><span class="num">Fala 4</span><h2>JV</h2><p class="tema">O racismo no cotidiano</p></div>
+        </div>
+        <p class="l">O racismo não acontece apenas em grandes acontecimentos. Ele também aparece em comentários, brincadeiras e atitudes do dia a dia.</p>
+        <p class="l">Quando presenciamos uma situação de preconceito, não podemos ficar em silêncio.</p>
+        <p class="chave">Combater o racismo é responsabilidade de todos.</p>
+        <a class="ref" href="#p-luiz-gama"><img src="img/luiz-gama.jpg" alt=""><span><small>Para lembrar</small><strong>Luiz Gama</strong> usou a lei para libertar centenas de pessoas escravizadas, sem nunca ter sido aceito numa faculdade.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="fala" id="luan" data-num="5" data-nome="Luan" data-tema="Cultura e representatividade">
+    <div class="wrap">
+      <figure aria-label="Um atabaque, notas musicais e uma pessoa dançando">
+        <svg viewBox="0 0 320 240" aria-hidden="true">
+          <rect width="320" height="240" fill="var(--bg3)"/>
+          <path d="M70 70h100l-12 130H82z" fill="var(--terra)"/>
+          <g fill="var(--gold)"><rect x="76" y="118" width="88" height="8"/><rect x="80" y="152" width="80" height="8"/><rect x="85" y="186" width="70" height="6"/></g>
+          <ellipse cx="120" cy="70" rx="52" ry="14" fill="var(--fg)"/>
+          <ellipse cx="120" cy="70" rx="40" ry="9" fill="var(--bg3)" fill-opacity=".35"/>
+          <g fill="var(--gold)">
+            <circle cx="212" cy="64" r="7"/><rect x="218" y="24" width="4" height="40"/><path d="M222 24c12 2 18 10 16 20-4-8-10-10-16-10z"/>
+            <circle cx="250" cy="98" r="6"/><rect x="255" y="66" width="4" height="32"/>
+          </g>
+          <circle cx="246" cy="130" r="15" fill="var(--skin)"/>
+          <path d="M246 148l-4 32 10 42M242 180l-18 36M246 150l28-16M246 156l-30 2" stroke="var(--skin)" stroke-width="9" stroke-linecap="round" fill="none"/>
+          <path d="M226 148h40l-10 36h-22z" fill="var(--green)"/>
+        </svg>
+      </figure>
+      <div class="texto">
+        <div class="quem">
+          <span class="avatar">L</span>
+          <div><span class="num">Fala 5</span><h2>Luan</h2><p class="tema">Cultura e representatividade</p></div>
+        </div>
+        <p class="l">A cultura negra está presente na música, na dança, na literatura, nos esportes e em tantas outras manifestações.</p>
+        <p class="l">Precisamos valorizar essas contribuições e reconhecer a diversidade como uma riqueza da nossa sociedade.</p>
+        <p class="chave">Todas as culturas merecem respeito.</p>
+        <a class="ref" href="#p-elza"><img src="img/elza.jpg" alt=""><span><small>Para lembrar</small><strong>Elza Soares</strong> saiu da favela de Água Santa, no Rio, para ser eleita a cantora brasileira do milênio.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="fala terra" id="cristiano" data-num="6" data-nome="Cristiano" data-tema="Igualdade de oportunidades">
+    <div class="wrap">
+      <figure aria-label="Uma criança no topo de uma escada alcançando uma estrela">
+        <svg viewBox="0 0 320 240" aria-hidden="true">
+          <rect width="320" height="240" fill="var(--bg3)"/>
+          <g fill="var(--bg)">
+            <rect x="40" y="190" width="240" height="30"/><rect x="88" y="160" width="192" height="30"/><rect x="136" y="130" width="144" height="30"/><rect x="184" y="100" width="96" height="30"/>
+          </g>
+          <g fill="var(--gold)" opacity=".9"><rect x="40" y="190" width="48" height="6"/><rect x="88" y="160" width="48" height="6"/><rect x="136" y="130" width="48" height="6"/><rect x="184" y="100" width="48" height="6"/></g>
+          <path d="M248 28l7 16 17 2-13 11 4 17-15-9-15 9 4-17-13-11 17-2z" fill="var(--gold)"/>
+          <circle cx="208" cy="60" r="12" fill="var(--skin)"/>
+          <path d="M208 72v26M208 80l24-40M208 82l-16 10M200 98l-8 22M216 98l6 22" stroke="var(--skin)" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <path d="M196 74h24l-4 26h-16z" fill="var(--terra)"/>
+          <circle cx="70" cy="50" r="2.5" fill="var(--fg)"/><circle cx="110" cy="38" r="2" fill="var(--fg)"/><circle cx="150" cy="60" r="2.5" fill="var(--fg)"/><circle cx="60" cy="110" r="2" fill="var(--fg)"/>
+        </svg>
+      </figure>
+      <div class="texto">
+        <div class="quem">
+          <span class="avatar terra">C</span>
+          <div><span class="num">Fala 6</span><h2>Cristiano</h2><p class="tema">Igualdade de oportunidades</p></div>
+        </div>
+        <p class="l">Toda criança deve crescer acreditando que pode realizar seus sonhos, independentemente da cor da sua pele.</p>
+        <p class="l">Ninguém deve ter suas oportunidades limitadas pelo preconceito.</p>
+        <p class="chave">Uma sociedade justa oferece respeito, educação e oportunidades para todos.</p>
+        <a class="ref" href="#p-milton"><img src="img/milton.jpg" alt=""><span><small>Para lembrar</small><strong>Milton Santos</strong>, nascido no interior da Bahia, tornou-se o geógrafo brasileiro mais reconhecido no mundo.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="fala green" id="adriana" data-num="7" data-nome="Adriana" data-tema="Encerramento">
+    <div class="wrap">
+      <figure aria-label="Sete pessoas em círculo, de mãos dadas">
+        <svg viewBox="0 0 320 240" aria-hidden="true">
+          <rect width="320" height="240" fill="var(--bg3)"/>
+          <circle cx="160" cy="122" r="78" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="4 10"/>
+          <g>
+            <circle cx="160" cy="44" r="13" fill="var(--skin)"/><path d="M142 78c0-10 8-18 18-18s18 8 18 18z" fill="var(--gold)"/>
+            <circle cx="221" cy="74" r="13" fill="var(--skin)"/><path d="M203 108c0-10 8-18 18-18s18 8 18 18z" fill="var(--terra)"/>
+            <circle cx="236" cy="140" r="13" fill="var(--skin)"/><path d="M218 174c0-10 8-18 18-18s18 8 18 18z" fill="var(--green)"/>
+            <circle cx="194" cy="192" r="13" fill="var(--skin)"/><path d="M176 226c0-10 8-18 18-18s18 8 18 18z" fill="var(--fg)"/>
+            <circle cx="126" cy="192" r="13" fill="var(--skin)"/><path d="M108 226c0-10 8-18 18-18s18 8 18 18z" fill="var(--gold)"/>
+            <circle cx="84" cy="140" r="13" fill="var(--skin)"/><path d="M66 174c0-10 8-18 18-18s18 8 18 18z" fill="var(--terra)"/>
+            <circle cx="99" cy="74" r="13" fill="var(--skin)"/><path d="M81 108c0-10 8-18 18-18s18 8 18 18z" fill="var(--green)"/>
+          </g>
+          <text x="160" y="118" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="34" fill="var(--fg)">NOSSAS</text>
+          <text x="160" y="150" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="34" fill="var(--gold)">HISTÓRIAS</text>
+        </svg>
+      </figure>
+      <div class="texto">
+        <div class="quem">
+          <span class="avatar green">A</span>
+          <div><span class="num">Fala 7</span><h2>Adriana</h2><p class="tema">Encerramento</p></div>
+        </div>
+        <p class="l">O combate ao racismo começa com nossas atitudes, nossas palavras e a maneira como tratamos as outras pessoas.</p>
+        <p class="l">Precisamos ensinar o respeito, valorizar as diferenças e garantir que todas as pessoas tenham voz e espaço.</p>
+        <p class="chave">Porque nossas histórias importam e merecem ser contadas.</p>
+        <a class="ref" href="#p-conceicao"><img src="img/conceicao.jpg" alt=""><span><small>Para lembrar</small><strong>Conceição Evaristo</strong> chama de “escrevivência” a escrita que nasce da própria vida. Contar a nossa história é isso.</span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<section class="todos" id="todos">
+  <svg class="fundo" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="none" stroke="#15110E" stroke-width="6"/><circle cx="100" cy="100" r="62" fill="none" stroke="#15110E" stroke-width="6"/><circle cx="100" cy="100" r="28" fill="#15110E"/></svg>
+  <div class="wrap">
+    <p class="eyebrow">Encerramento · Todos juntos</p>
+    <blockquote>“Nós também existimos! Nossa história merece ser conhecida, nossa cultura valorizada e nossos direitos respeitados! Contar a nossa história também é combater o racismo!”</blockquote>
+    <p class="grito">Nós também existimos!</p>
+    <p class="lema">Por uma escola mais justa, diversa e antirracista.</p>
+  </div>
+</section>
+
+<section class="dicas">
+  <div class="wrap">
+    <p class="eyebrow">Para o dia da apresentação</p>
+    <h2>Como apresentar bem</h2>
+    <ul>
+      <li><strong>Pausa entre as falas</strong><p>Respire um segundo antes de começar. A pausa marca a troca de voz e dá tempo para o público absorver a frase anterior.</p></li>
+      <li><strong>A frase-chave mais devagar</strong><p>A última frase de cada fala está destacada. Fale mais devagar e olhe para o público ao dizê-la.</p></li>
+      <li><strong>O grito final em coro</strong><p>Combinem um sinal (um passo à frente, por exemplo) para que todos comecem juntos o “Nós também existimos!”.</p></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Nós Também Existimos · Representatividade negra e combate ao racismo</span>
+    <span>7 participantes · duração estimada de 5 a 7 minutos</span>
+  </div>
+  <div class="wrap"><p class="creditos">Imagens (Wikimedia Commons): Zumbi dos Palmares, pintura de Antônio Parreiras, domínio público · Luiz Gama, c. 1880, domínio público · Machado de Assis, foto de Marc Ferrez, domínio público · Cruz e Sousa, domínio público · Carolina Maria de Jesus, Arquivo Nacional, domínio público · Abdias do Nascimento, foto de Ricardo Stuckert/PR, <a href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a> · Lélia Gonzalez, foto de Cezar Loureiro, domínio público · Milton Santos, foto de André Koehne, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Ruth de Souza, TV Brasil, <a href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a> · Elza Soares, foto de Marcello Casal Jr./Agência Brasil, <a href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a> · Marielle Franco, foto de Mídia NINJA, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · Conceição Evaristo, foto de Fora do Eixo, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>. As fotos foram redimensionadas.</p></div>
+</footer>
+
+<div class="modo" id="modo" hidden role="dialog" aria-modal="true" aria-label="Modo apresentação">
+  <div class="top">
+    <span class="marca" style="font-size:1.1rem">NÓS <b>TAMBÉM</b> EXISTIMOS</span>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="contador" id="contador"></span>
+      <button class="btn ghost" type="button" id="fechar">Sair (Esc)</button>
+    </div>
+  </div>
+  <div class="slide" id="slide"></div>
+  <div class="bot">
+    <div class="ponto" id="pontos" aria-hidden="true"></div>
+    <div class="setas">
+      <button class="btn ghost" type="button" id="ant" aria-label="Fala anterior">← Anterior</button>
+      <button class="btn" type="button" id="prox" aria-label="Próxima fala">Próxima →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var modo=document.getElementById('modo'), slide=document.getElementById('slide'),
+      contador=document.getElementById('contador'), pontos=document.getElementById('pontos');
+  var falas=Array.prototype.slice.call(document.querySelectorAll('.fala'));
+  var slides=[];
+
+  slides.push({tipo:'capa'});
+  falas.forEach(function(s){
+    slides.push({
+      tipo:'fala',
+      num:s.getAttribute('data-num'), nome:s.getAttribute('data-nome'), tema:s.getAttribute('data-tema'),
+      cor:s.classList.contains('terra')?'terra':(s.classList.contains('green')?'green':''),
+      avatar:s.querySelector('.avatar').outerHTML,
+      svg:s.querySelector('figure').innerHTML,
+      ps:Array.prototype.map.call(s.querySelectorAll('p.l'),function(p){return p.innerHTML}),
+      chave:s.querySelector('.chave').innerHTML,
+      ref:(s.querySelector('.ref')||{outerHTML:''}).outerHTML
+    });
+  });
+  slides.push({tipo:'fim'});
+
+  var i=0;
+  function render(){
+    var s=slides[i], html='';
+    if(s.tipo==='capa'){
+      html='<div class="slide-in capa"><h1>Nós <span class="tb">também</span> existimos</h1><p class="kicker">Representatividade negra e combate ao racismo</p><p>Uma apresentação em sete vozes</p></div>';
+    }else if(s.tipo==='fim'){
+      html='<div class="slide-in fim"><p class="eyebrow">Encerramento · Todos juntos</p><blockquote>“Nós também existimos! Nossa história merece ser conhecida, nossa cultura valorizada e nossos direitos respeitados! Contar a nossa história também é combater o racismo!”</blockquote><p class="grito">Nós também existimos!</p><p class="lema">Por uma escola mais justa, diversa e antirracista.</p></div>';
+    }else{
+      html='<div class="slide-in '+s.cor+'"><figure>'+s.svg+'</figure><div class="texto"><div class="quem">'+s.avatar+
+           '<div><span class="num">Fala '+s.num+'</span><h2>'+s.nome+'</h2><p class="tema">'+s.tema+'</p></div></div>'+
+           s.ps.map(function(p){return '<p class="l">'+p+'</p>'}).join('')+'<p class="chave">'+s.chave+'</p>'+s.ref+'</div></div>';
+    }
+    slide.innerHTML=html;
+    slide.scrollTop=0;
+    contador.textContent=(i+1)+' / '+slides.length;
+    pontos.innerHTML=slides.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('');
+    document.getElementById('ant').disabled=(i===0);
+    document.getElementById('prox').textContent=(i===slides.length-1)?'Fim':'Próxima →';
+  }
+  function ir(d){ i=Math.max(0,Math.min(slides.length-1,i+d)); render(); }
+  function abrir(){
+    modo.hidden=false; i=0; render();
+    document.body.style.overflow='hidden';
+    try{ if(document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen().catch(function(){}); } }catch(e){}
+    document.getElementById('prox').focus();
+  }
+  function fechar(){
+    modo.hidden=true; document.body.style.overflow='';
+    try{ if(document.fullscreenElement && document.exitFullscreen){ document.exitFullscreen().catch(function(){}); } }catch(e){}
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-abrir]'),function(b){ b.addEventListener('click',abrir); });
+  document.getElementById('fechar').addEventListener('click',fechar);
+  document.getElementById('ant').addEventListener('click',function(){ir(-1)});
+  document.getElementById('prox').addEventListener('click',function(){ if(i===slides.length-1){fechar();} else {ir(1);} });
+  document.addEventListener('keydown',function(e){
+    if(modo.hidden) return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){ e.preventDefault(); ir(1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); ir(-1); }
+    else if(e.key==='Escape'){ fechar(); }
+  });
+  slide.addEventListener('click',function(e){ if(e.target.closest('button')) return; ir(1); });
+})();
+</script>

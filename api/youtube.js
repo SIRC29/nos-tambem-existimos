@@ -40,12 +40,12 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "upstream", message: quota ? "A cota diária da API do YouTube foi atingida. Tente novamente amanhã." : msg });
     }
     const ids = (j1.items || []).map(i => i.id && i.id.videoId).filter(Boolean);
-    const detalhes = {};
+    const detalhes = {}; let erroDetalhes = null;
     if (ids.length) {
       const sp2 = new URLSearchParams({ part: "contentDetails,status", id: ids.join(","), key });
       const r2 = await fetch("https://www.googleapis.com/youtube/v3/videos?" + sp2);
       const j2 = await r2.json();
-      if (r2.ok) for (const v of j2.items || []) detalhes[v.id] = v;
+      if (r2.ok) for (const v of j2.items || []) detalhes[v.id] = v; else erroDetalhes = (j2.error && j2.error.message) || r2.status;
     }
     const items = (j1.items || []).filter(i => i.id && i.id.videoId).map(i => {
       const s = i.snippet || {}, d = detalhes[i.id.videoId] || {};
@@ -57,6 +57,7 @@ export default async function handler(req, res) {
       };
     }).filter(v => v.embeddable);
     const out = { items, nextPageToken: j1.nextPageToken || null, total: (j1.pageInfo && j1.pageInfo.totalResults) || items.length };
+    if (req.query && req.query.debug === "1") return res.status(200).json({ q, buscados: ids.length, detalhes: Object.keys(detalhes).length, embeddable: ids.map(id => (detalhes[id] && detalhes[id].status) ? detalhes[id].status.embeddable : null), titulos: (j1.items || []).map(i => i.snippet && i.snippet.title), erroDetalhes: erroDetalhes || null });
     CACHE.set(k, { t: Date.now(), v: out });
     if (CACHE.size > 300) CACHE.delete(CACHE.keys().next().value);
     res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");

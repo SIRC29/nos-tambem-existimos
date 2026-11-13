@@ -104,6 +104,8 @@ var VIDEOS=(function(){
   if(!grid) return {tema:function(){}};
   var q='', token=null, itens=[], carregando=false, temaAtual=-1;
   var TTL=6*3600*1000;
+  // A Vercel corrompe acentos na query string; a busca vai em base64url (só ASCII).
+  function b64url(s){ var bytes=new TextEncoder().encode(s), bin=''; for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]); return btoa(bin).replace(/[+]/g,'-').replace(/[/]/g,'_').replace(/=+$/,''); }
   function cacheGet(k){try{var c=JSON.parse(sessionStorage.getItem('yt:'+k)); if(c&&Date.now()-c.t<TTL) return c.v;}catch(e){} return null;}
   function cacheSet(k,v){try{sessionStorage.setItem('yt:'+k,JSON.stringify({t:Date.now(),v:v}));}catch(e){}}
   function chips(){ temas.innerHTML=VIDEO_TEMAS.map(function(t,i){return '<button class="chip" type="button" data-tema="'+i+'" aria-pressed="'+(i===temaAtual)+'">'+esc(t.t)+'</button>'}).join(''); }
@@ -124,7 +126,7 @@ var VIDEOS=(function(){
     if(c){ aplicar(c); return; }
     carregando=true; estado.hidden=true; mais.hidden=true; if(!proxima) grid.innerHTML=esqueleto(6); else mais.querySelector('button').disabled=true;
     var ctrl=('AbortController' in window)?new AbortController():null; var tm=setTimeout(function(){ctrl&&ctrl.abort()},15000);
-    fetch('/api/youtube?q='+encodeURIComponent(q)+(token?'&pageToken='+encodeURIComponent(token):''),{signal:ctrl?ctrl.signal:undefined,headers:{'Accept':'application/json'}})
+    fetch('/api/youtube?qb='+b64url(q)+(token?'&pageToken='+encodeURIComponent(token):''),{signal:ctrl?ctrl.signal:undefined,headers:{'Accept':'application/json'}})
      .then(function(r){ clearTimeout(tm); return r.text().then(function(t){ var j=null; try{ j=JSON.parse(t); }catch(e){} return {ok:r.ok,status:r.status,j:j}; }); })
      .then(function(r){
         carregando=false;

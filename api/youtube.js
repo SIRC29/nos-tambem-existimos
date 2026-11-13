@@ -1,6 +1,6 @@
 // Função serverless (Vercel) que consulta a YouTube Data API v3.
 // A chave fica em process.env.YOUTUBE_API_KEY e nunca chega ao navegador.
-// GET /api/youtube?q=<termo>&pageToken=<token opcional>
+// GET /api/youtube?qb=<termo em base64url>&pageToken=<token opcional>   (ou q=<termo>, só ASCII seguro)
 //  -> 200 { items:[{id,title,channel,publishedAt,description,thumb,duration,embeddable}], nextPageToken, total }
 //  -> 400 { error:"bad_request" } | 503 { error:"not_configured" } | 502 { error:"upstream" }
 
@@ -16,13 +16,20 @@ function duracao(iso) {
 }
 function limpa(s, n) { return String(s || "").replace(/\s+/g, " ").trim().slice(0, n); }
 
+function deBase64(s) {
+  if (!s) return "";
+  try { return Buffer.from(String(s).replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8"); } catch (e) { return ""; }
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   const key = process.env.YOUTUBE_API_KEY;
   // Lê os parâmetros da URL bruta: o req.query da Vercel corrompe acentos (UTF-8 lido como Latin-1).
   let params; try { params = new URL(req.url || "", "http://localhost").searchParams; } catch (e) { params = new URLSearchParams(); }
-  const q = limpa(params.get("q") || (req.query && req.query.q), 120);
+  // A camada de roteamento da Vercel também corrompe caracteres não ASCII no req.url (vira U+FFFD),
+  // por isso o site envia a busca em base64url no parâmetro qb; q continua aceito para uso direto.
+  const q = limpa(deBase64(params.get("qb")) || params.get("q") || (req.query && req.query.q), 120);
   const pageToken = limpa(params.get("pageToken") || (req.query && req.query.pageToken), 64);
   const debug = params.get("debug") === "1";
   if (!q) return res.status(400).json({ error: "bad_request", message: "Informe o parâmetro q." });
@@ -60,7 +67,7 @@ export default async function handler(req, res) {
       };
     }).filter(v => v.embeddable);
     const out = { items, nextPageToken: j1.nextPageToken || null, total: (j1.pageInfo && j1.pageInfo.totalResults) || items.length };
-    if (debug) return res.status(200).json({ q, buscados: ids.length, detalhes: Object.keys(detalhes).length, embeddable: ids.map(id => (detalhes[id] && detalhes[id].status) ? detalhes[id].status.embeddable : null), titulos: (j1.items || []).map(i => i.snippet && i.snippet.title), erroDetalhes: erroDetalhes || null });
+    if (debug) return res.status(200).json({ q, url: req.url, buscados: ids.length, detalhes: Object.keys(detalhes).length, embeddable: ids.map(id => (detalhes[id] && detalhes[id].status) ? detalhes[id].status.embeddable : null), titulos: (j1.items || []).map(i => i.snippet && i.snippet.title), erroDetalhes: erroDetalhes || null });
     CACHE.set(k, { t: Date.now(), v: out });
     if (CACHE.size > 300) CACHE.delete(CACHE.keys().next().value);
     res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");

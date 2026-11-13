@@ -58,7 +58,7 @@ var MUSEU=(function(){
   PESSOAS.forEach(function(p){pessoas[p.id]=p});
   lista=ORDEM.filter(function(id){return pessoas[id]});
   function periodo(p){ if(p.periodo) return p.periodo; var b=p.birth?p.birth.y:null, d=p.death?p.death.y:null; if(b==null&&d==null) return 'datas não conhecidas'; return (b!=null?b:'?')+' – '+(d!=null?d:'hoje'); }
-  function foto(p,classe){ if(p.ilus&&window.HQ){ return '<svg viewBox="0 0 300 400" aria-hidden="true"><rect width="300" height="400" fill="#E9DFCF"/><rect y="300" width="300" height="100" fill="#C6A46A"/>'+HQ.F('hq',function(){return HQ.pessoa(p.ilus,{x:150,y:380,s:1.7,pose:p.ilus==='dandara'?'punho':'segurar',emo:'determinado'})})+'</svg>'; } return '<img src="img/'+p.id+'.jpg" alt="'+esc(p.label)+'" loading="lazy"'+(p.pos?' style="object-position:'+p.pos+'"':'')+'>'; }
+  function foto(p,classe){ if(p.ilus&&window.HQ){ return '<svg viewBox="0 0 300 400" aria-hidden="true"><rect width="300" height="400" fill="#F7F1E6"/>'+HQ.F('hq',function(){return HQ.pessoa(p.ilus,{x:150,y:175+176*2.9,s:2.9,pose:'parado',emo:'determinado',prop:null})})+'</svg>'; } return '<img src="img/'+p.id+'.jpg" alt="'+esc(p.label)+'" loading="lazy"'+(p.pos?' style="object-position:'+p.pos+'"':'')+'>'; }
   function cats(p){return (EXTRA[p.id]&&EXTRA[p.id].cats)||[]}
   function visivel(p){ var x=EXTRA[p.id]||{}; if(filtro!=='Todas'&&cats(p).indexOf(filtro)<0) return false; if(!busca) return true; var t=(p.label+' '+p.desc+' '+(p.occupationLabels||[]).join(' ')+' '+(x.cat||'')+' '+(p.birthplaceLabel||'')).toLowerCase(); return busca.split(/\s+/).every(function(w){return t.indexOf(w)>=0}); }
   function grade(){

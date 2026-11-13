@@ -2,7 +2,7 @@
 
 > Muito além de uma data. Uma história que merece ser conhecida.
 
-Plataforma educativa sobre consciência negra, história afro-brasileira, cultura, resistência e protagonismo negro. Nasceu de uma apresentação escolar para o 20 de novembro (sete falas, sete participantes) e virou um portal com história em quadrinhos, museu digital, vídeos, quiz, história interativa, cultura e linha do tempo.
+Plataforma educativa sobre consciência negra, história afro-brasileira, cultura, resistência e protagonismo negro. Nasceu de uma apresentação escolar para o 20 de novembro (sete falas, sete participantes) e virou um portal com museu digital, vídeos, quiz, história interativa, cultura e linha do tempo.
 
 Site publicado: https://forca-iota.vercel.app/
 
@@ -10,10 +10,8 @@ Site publicado: https://forca-iota.vercel.app/
 
 | Seção | Rota | O que faz |
 |---|---|---|
-| Início | `#inicio` | Hero em tela cheia com fotografia, introdução editorial, destaque da HQ, personalidades, cultura, vídeos, quiz, linha do tempo e reflexão final. |
+| Início | `#inicio` | Hero em tela cheia com fotografia, introdução editorial, personalidades, cultura, vídeos, quiz, linha do tempo e reflexão final. |
 | Nossa história | `#nossa-historia` | As sete falas originais dos participantes, os cartões "Para lembrar", o fecho coletivo, dicas de apresentação e o modo apresentação em tela cheia. |
-| História em quadrinhos | `#hq`, `#hq/capitulos`, `#hq/3/2` | "Vozes da Resistência": 6 capítulos, 18 páginas, 48 quadros com ilustrações vetoriais originais. Capa, seleção de capítulos, balões, legendas com selo (fato, interpretação, dramatização, reflexão), progresso, número de página, cartão de abertura de capítulo, tela cheia, teclado e gesto de deslizar no celular. O progresso fica salvo no navegador. |
-| Modo mangá | botão "Mangá" | Mesma narrativa com outra direção de arte: preto e branco, retículas, olhos grandes, linhas de velocidade e onomatopeias. Alternar não perde o capítulo nem a página. |
 | Museu digital | `#museu` | 24 personalidades com foto, período, biografia (Wikipédia), dados (Wikidata), importância histórica, curiosidade, contribuições, nota de incerteza quando existe, fontes, busca e filtro por categoria. |
 | Cultura que vive | `#cultura` | 10 manifestações (samba, capoeira, maracatu, jongo, congada, culinária, religiões de matriz africana, literatura negra, música e quilombos) com origem, importância, curiosidades e links, mais o jogo "Você fala africano todo dia". |
 | Vídeos | `#videos`, `#videos/3` | Busca real na YouTube Data API v3 (10 temas + busca livre), cards com miniatura, canal, data, duração, player embutido, paginação, cache e estados de carregamento, vazio e erro. Exige a chave da API (abaixo). |
@@ -30,7 +28,6 @@ HTML, CSS e JavaScript puros, sem build. Uma função serverless (Node) para o Y
 index.html        página única com todas as vistas (rotas por hash)
 css/site.css      identidade visual (preto, vinho, dourado envelhecido, areia, branco quente, terroso)
 js/data.js        dados: personalidades, quiz, cenas, cultura, linha do tempo, fontes, temas de vídeo
-js/hq.js          motor da HQ: personagens, cenários, balões, modo mangá, leitor
 js/app.js         rotas, menu, museu, vídeos, quiz, história interativa, cultura, linha do tempo, apresentação
 api/youtube.js    função serverless (Vercel) que consulta a YouTube Data API v3
 dev/serve.mjs     servidor local que serve os arquivos e a função /api/youtube
@@ -74,7 +71,7 @@ Variáveis de ambiente estão documentadas em `.env.example`.
 
 ## Fontes e confiabilidade
 
-Todo conteúdo separa fato documentado, interpretação histórica, dramatização e reflexão. Dados biográficos vêm do Wikidata (CC0) e da Wikipédia em português (CC BY-SA 4.0), consultados em 12 de novembro de 2026. As fotografias são do Wikimedia Commons e do Arquivo Nacional, com licenças livres indicadas na página de fontes. As ilustrações da HQ, do modo mangá e os retratos de Dandara e Maria Firmina são originais do projeto.
+Todo conteúdo separa fato documentado, interpretação histórica, dramatização e reflexão. Dados biográficos vêm do Wikidata (CC0) e da Wikipédia em português (CC BY-SA 4.0), consultados em 12 de novembro de 2026. As fotografias são do Wikimedia Commons e do Arquivo Nacional, com licenças livres indicadas na página de fontes.
 
 ## O que ainda não existe
 

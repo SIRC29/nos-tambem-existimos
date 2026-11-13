@@ -2,7 +2,7 @@
    NÓS TAMBÉM EXISTIMOS — aplicação
    Rotas por hash, menu, museu digital, vídeos (YouTube via /api/youtube),
    quiz, história interativa, cultura, linha do tempo, apresentação e fontes.
-   Depende de js/data.js e js/hq.js.
+   Depende de js/data.js.
    ===================================================================== */
 (function(){
 'use strict';
@@ -15,7 +15,7 @@ function toast(t){var d=document.createElement('div');d.className='aviso-toast';
 function embaralhar(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
 
 /* ============ ROTAS ============ */
-var TITULOS={inicio:'',"nossa-historia":'Nossa história',hq:'Vozes da Resistência · HQ',museu:'Museu digital',cultura:'Cultura que vive',videos:'Assista, conheça e reflita',quiz:'Você conhece essa história?',"e-se-fosse-com-voce":'E se fosse com você?',"linha-do-tempo":'Linha do tempo',fontes:'Fontes e créditos'};
+var TITULOS={inicio:'',"nossa-historia":'Nossa história',museu:'Museu digital',cultura:'Cultura que vive',videos:'Assista, conheça e reflita',quiz:'Você conhece essa história?',"e-se-fosse-com-voce":'E se fosse com você?',"linha-do-tempo":'Linha do tempo',fontes:'Fontes e créditos'};
 var ALIAS={home:'inicio',historia:'e-se-fosse-com-voce',apresentacao:'nossa-historia'};
 var observer;
 function observar(){
@@ -32,8 +32,7 @@ function rota(){
   $$('.topo nav a, .gaveta a').forEach(function(a){var alvo=(a.getAttribute('href')||'').slice(1).split('/')[0]; if(alvo===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
   document.title=(v==='inicio'?'':TITULOS[v]+' · ')+'Nós Também Existimos';
   fecharMenu();
-  if(v==='hq'){ window.HQ&&HQ.rota(sub); }
-  else if(mudou){ try{ window.scrollTo({top:0,behavior:'instant'}); }catch(e){ window.scrollTo(0,0); } }
+  if(mudou){ try{ window.scrollTo({top:0,behavior:'instant'}); }catch(e){ window.scrollTo(0,0); } }
   if(v==='videos'&&sub){ var n=parseInt(sub,10); if(!isNaN(n)&&VIDEO_TEMAS[n]) VIDEOS.tema(n); }
   if(v==='nossa-historia'&&sub){ var alvo=document.getElementById(sub); if(alvo) setTimeout(function(){alvo.scrollIntoView({block:'start'})},50); }
   barra(); observar();
@@ -58,7 +57,7 @@ var MUSEU=(function(){
   PESSOAS.forEach(function(p){pessoas[p.id]=p});
   lista=ORDEM.filter(function(id){return pessoas[id]});
   function periodo(p){ if(p.periodo) return p.periodo; var b=p.birth?p.birth.y:null, d=p.death?p.death.y:null; if(b==null&&d==null) return 'datas não conhecidas'; return (b!=null?b:'?')+' – '+(d!=null?d:'hoje'); }
-  function foto(p,classe){ var pr=window.HQ_IMG&&window.HQ_IMG['retrato-'+p.id]; if(pr) return '<img src="'+esc(pr)+'" alt="'+esc(p.label)+'" loading="lazy">'; if(p.ilus&&window.HQ){ return '<svg viewBox="0 0 300 400" aria-hidden="true"><rect width="300" height="400" fill="#F7F1E6"/>'+HQ.F('hq',function(){return HQ.pessoa(p.ilus,{x:150,y:175+176*2.9,s:2.9,pose:'parado',emo:'determinado',prop:null})})+'</svg>'; } return '<img src="img/'+p.id+'.jpg" alt="'+esc(p.label)+'" loading="lazy"'+(p.pos?' style="object-position:'+p.pos+'"':'')+'>'; }
+  function foto(p,classe){ if(p.ilus||!p.credit){ return '<div class="sem-retrato" aria-hidden="true"><b>'+esc((p.label||'?').charAt(0))+'</b><span>Sem retrato de época conhecido</span></div>'; } return '<img src="img/'+p.id+'.jpg" alt="'+esc(p.label)+'" loading="lazy"'+(p.pos?' style="object-position:'+p.pos+'"':'')+'>'; }
   function cats(p){return (EXTRA[p.id]&&EXTRA[p.id].cats)||[]}
   function visivel(p){ var x=EXTRA[p.id]||{}; if(filtro!=='Todas'&&cats(p).indexOf(filtro)<0) return false; if(!busca) return true; var t=(p.label+' '+p.desc+' '+(p.occupationLabels||[]).join(' ')+' '+(x.cat||'')+' '+(p.birthplaceLabel||'')).toLowerCase(); return busca.split(/\s+/).every(function(w){return t.indexOf(w)>=0}); }
   function grade(){
@@ -70,7 +69,7 @@ var MUSEU=(function(){
   function faixa(){ var f=$('#faixa-rostos'); if(!f) return; f.innerHTML=DESTAQUE.map(function(id){var p=pessoas[id],x=EXTRA[id]||{}; return '<a href="#museu" data-pessoa="'+id+'"><img src="img/'+id+'.jpg" alt="'+esc(p.label)+'" loading="lazy"'+(p.pos?' style="object-position:'+p.pos+'"':'')+'><span><small>'+esc(x.cat||'')+'</small>'+esc(p.label)+'</span></a>'}).join(''); }
   function abrir(id){
     var p=pessoas[id]; if(!p) return; atual=id; var x=EXTRA[id]||{}; var d=$('#sala');
-    $('#s-foto').innerHTML=foto(p); $('#s-cred').textContent='Imagem: '+p.credit;
+    $('#s-foto').innerHTML=foto(p); $('#s-cred').textContent=(p.ilus||!p.credit)?'Não existe retrato de época conhecido desta personalidade.':'Imagem: '+p.credit;
     $('#s-cat').textContent=cats(p).join(' · ')||x.cat||''; $('#s-nome').textContent=p.label;
     var meta='<span><b>'+esc(periodo(p))+'</b></span>'; if(p.birthplaceLabel) meta+='<span>Nasceu em <b>'+esc(p.birthplaceLabel)+'</b></span>'; $('#s-meta').innerHTML=meta;
     $('#s-tags').innerHTML=(p.occupationLabels||[]).map(function(o){return '<span>'+esc(o)+'</span>'}).join('');
@@ -283,27 +282,6 @@ var VIDEOS=(function(){
   document.addEventListener('keydown',function(e){ if(modo.hidden) return; if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();i=Math.min(slides.length-1,i+1);mostrar();} else if(e.key==='ArrowLeft'){e.preventDefault();i=Math.max(0,i-1);mostrar();} else if(e.key==='Escape') fechar(); });
 })();
 
-/* ============ NOSSA HISTÓRIA: ilustrações das falas (motor da HQ) ============ */
-(function(){
-  if(!window.HQ) return;
-  var A=.75, CENAS_FALAS=[
-    {id:'fala-1',bg:'teatro',alt:'Uma atriz negra no centro do palco, sob a luz',pers:[{p:'atriz',x:200,y:300,s:.95,pose:'bracos',emo:'feliz'},{p:'ayo',x:330,y:296,s:.6,pose:'punho',emo:'feliz',flip:true}]},
-    {id:'fala-2',bg:'savana',hora:'tarde',alt:'Um sábio mostra um manuscrito a Ayo diante de um baobá',pers:[{p:'sabio',x:140,y:296,s:A,pose:'segurar',emo:'feliz'},{p:'ayo',x:300,y:296,s:A,pose:'parado',emo:'surpresa',flip:true}]},
-    {id:'fala-3',bg:'cidadehoje',alt:'Lélia Gonzalez, Sueli Carneiro e Conceição Evaristo lado a lado',pers:[{p:'lelia',x:90,y:296,s:A,pose:'apontar',emo:'determinado'},{p:'sueli',x:200,y:296,s:A,pose:'parado',emo:'feliz'},{p:'conceicao',x:310,y:296,s:A,pose:'segurar',emo:'feliz',flip:true}]},
-    {id:'fala-4',bg:'escola',alt:'Na sala de aula, Ayo se posiciona diante de um comentário racista',pers:[{p:'colega4',x:110,y:296,s:A,pose:'apontar',emo:'raiva'},{p:'colega3',x:230,y:296,s:A,pose:'boca',emo:'triste'},{p:'ayo',x:330,y:296,s:A,pose:'punho',emo:'determinado',flip:true}],bal:[{de:2,x:300,y:70,t:'Isso não é piada. É ofensa.'}]},
-    {id:'fala-5',bg:'roda',hora:'tarde',alt:'Roda de samba e capoeira',obj:[['tambor',70,296,.8]],pers:[{p:'sambista',x:170,y:296,s:A,pose:'dancando',emo:'feliz'},{p:'capoeirista',x:300,y:300,s:A,pose:'ginga',emo:'feliz',flip:true}]},
-    {id:'fala-6',bg:'escola',alt:'Uma professora e uma criança diante do quadro',pers:[{p:'professora',x:120,y:296,s:A,pose:'apontar',emo:'feliz'},{p:'crianca',x:250,y:296,s:.6,pose:'bracos',emo:'feliz',flip:true},{p:'colega2',x:330,y:296,s:.6,pose:'punho',emo:'feliz',flip:true}]},
-    {id:'fala-7',bg:'manifestacao',alt:'Ayo e colegas erguem o punho numa manifestação',pers:[{p:'manif1',x:120,y:296,s:A,pose:'punho',emo:'determinado',cartaz:'NÓS|EXISTIMOS'},{p:'ayo',x:250,y:296,s:A,pose:'punho',emo:'feliz'},{p:'manif3',x:340,y:296,s:A,pose:'punho',emo:'feliz',flip:true,cartaz:'RESPEITO'}]}
-  ];
-  $$('.fala figure[data-cena]').forEach(function(f){var c=CENAS_FALAS[+f.getAttribute('data-cena')]; if(c) f.innerHTML=HQ.painelSVG(c,'hq');});
-})();
 
-/* ============ INÍCIO: prévia da HQ ============ */
-(function(){
-  var q=$('#hq-previa'); if(q&&window.HQ) q.innerHTML=HQ.painelSVG(HQ.CAPS[2].pags[0][1],'hq','3-1-2');
-  var t=$('#videos-home-temas'); if(t) t.innerHTML=VIDEO_TEMAS.slice(0,6).map(function(x,i){return '<a class="chip" href="#videos/'+i+'">'+esc(x.t)+'</a>'}).join('');
-})();
-
-if(window.HQ) HQ.init();
 rota();
 })();

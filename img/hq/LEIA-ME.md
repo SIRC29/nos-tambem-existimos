@@ -8,7 +8,8 @@ cima da imagem, então não escreva texto dentro da ilustração.
 
 ## Passo a passo
 
-1. Veja em `img/hq/ROTEIRO.md` a descrição de cada quadro (cena, personagens, poses, falas).
+1. Veja em `img/hq/ROTEIRO.md` a descrição de cada quadro (cena, personagens, poses, falas) e em `img/hq/PROMPTS.md`
+   os prompts prontos, em inglês, para geradores de imagem (com fichas dos personagens para manter a mesma aparência).
 2. Salve cada imagem aqui com o nome da chave do quadro, por exemplo `2-1-1.png`
    (capítulo 2, página 1, quadro 1). Formatos aceitos: `.png`, `.jpg`, `.webp`, `.avif`.
 3. Rode na pasta do projeto:

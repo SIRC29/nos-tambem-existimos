@@ -170,3 +170,105 @@ for (const m of dados.matchAll(/"id":"([a-z0-9]+)","qid":"[^"]*","label":"([^"]*
 fs.mkdirSync(dirImg, { recursive: true });
 fs.writeFileSync(path.join(dirImg, 'ROTEIRO.md'), md);
 console.log(`manifesto: ${Object.keys(manifesto).length} imagem(ns) -> js/hq-imagens.js; roteiro -> img/hq/ROTEIRO.md`);
+
+/* ---------- 3) prompts para geradores de imagem (img/hq/PROMPTS.md) ---------- */
+const STYLE = 'black and white manga illustration, clean confident ink linework, flat gray cel shading and screentone, realistic anatomy and proportions, dignified and respectful depiction of Black Brazilian people, no caricature, cinematic composition, light from the upper left, detailed background';
+const NEG = 'no text, no letters, no speech bubbles, no captions, no watermark, no signature, no color, no blurry faces, no extra limbs, no caricature, no stereotypes';
+const PESS_EN = {
+  ayo: 'Ayo, a 15-year-old Black Brazilian girl, round afro hair with a thin gold headband, dark green t-shirt over a white shirt, navy trousers, white sneakers',
+  vo: 'Grandma Benedita, an elderly Black woman, gray hair in a bun, round glasses, burgundy dress with a light shawl over her shoulders',
+  zumbi: 'Zumbi dos Palmares, a strong adult Black man, short hair, bare torso, light trousers, necklace with a single bead, holding a spear',
+  dandara: 'Dandara dos Palmares, a Black warrior woman, gold head wrap, light dress, necklace, holding a spear',
+  gama: 'Luiz Gama (19th century), adult Black man with a full beard and glasses, dark suit with white shirt, holding a book',
+  machado: 'Machado de Assis as an old man, Black Brazilian writer with beard and moustache, glasses, dark 19th-century suit',
+  carolina: 'Carolina Maria de Jesus, a Black woman with a light headscarf, simple brown dress, holding a notebook',
+  abdias: 'Abdias Nascimento, adult Black man, short hair, navy jacket with white shirt',
+  chiquinha: 'Chiquinha Gonzaga, a light-skinned Black woman, hair in a bun, burgundy 19th-century dress, holding a conductor baton',
+  milton: 'Milton Santos as an elderly Black geographer, gray hair, glasses, brown jacket with white shirt, holding a book',
+  lelia: 'Lelia Gonzalez, a Black woman with afro hair, gold dress',
+  conceicao: 'Conceicao Evaristo, a Black woman with long hair, light dress, holding a book',
+  marielle: 'Marielle Franco, a Black woman with long hair, red blouse, black trousers',
+  sueli: 'Sueli Carneiro, a Black woman with braids, navy dress',
+  firmina: 'Maria Firmina dos Reis (19th century), a light-skinned Black woman, hair in a bun, black period dress',
+  pele: 'young Pele, a Black footballer, short hair, yellow shirt, blue shorts, with a football',
+  mercador: 'an ancient West African merchant, cap and golden tunic', sabio: 'an elderly African scholar, white turban and robe, beard, holding a manuscript',
+  rei: 'an African king, gold crown, burgundy robe, necklace', artesao: 'an African craftsman in a brown tunic',
+  escravizado: 'an enslaved Black man, bare torso, rough light trousers', escravizada: 'an enslaved Black woman, headscarf, rough light dress',
+  mulher: 'an African woman, light head wrap, light dress, necklace', quilombola: 'a quilombola man, bare torso, brown trousers, spear',
+  quilombola2: 'a quilombola woman with braids, light dress, basket on her head', liberto: 'a freed Black man (19th century), light shirt, dark trousers',
+  liberta: 'a freed Black woman (19th century), light headscarf, gray dress', crianca: 'a Black child with afro hair, simple clothes',
+  policial: 'a white policeman of 1890 Brazil, kepi and navy uniform', capoeirista: 'a Black capoeira player dressed in white', capoeirista2: 'a Black capoeira player dressed in white',
+  sambista: 'a Black samba musician with a white panama hat, white clothes, tambourine', sambista2: 'a Black samba woman, gold head wrap and gold dress',
+  baiana: 'a baiana woman in white head wrap and white dress, necklace', ganhadeira: 'a 19th-century ganhadeira street vendor, light headscarf, rough dress, basket on her head',
+  operario: 'a Black factory worker, gray shirt, dark trousers', operaria: 'a Black woman factory worker, headscarf, beige dress',
+  ator: 'a Black stage actor in a light tunic', atriz: 'a Black stage actress, hair in a bun, gold dress',
+  manif1: 'a Black protester with afro hair, white t-shirt, holding a blank placard', manif2: 'a Black protester, short hair, red t-shirt, holding a blank placard', manif3: 'a Black woman protester with braids, gold dress, holding a blank placard',
+  colega1: 'a white schoolgirl with long brown hair in school uniform (white t-shirt, blue trousers)', colega2: 'a light-skinned Black schoolboy in school uniform',
+  colega3: 'a Black schoolgirl with braids in school uniform', colega4: 'a white schoolboy with short brown hair in school uniform',
+  professora: 'a Black woman teacher, hair in a bun, glasses, burgundy dress', jogador: 'a Black football player, white shirt, blue shorts',
+};
+const POSE_EN = { parado: 'standing', andando: 'walking', correndo: 'running', punho: 'raising a fist', apontar: 'pointing', bracos: 'arms wide open', segurar: 'holding something in front of the chest', boca: 'hand near the mouth', sentado: 'sitting', dancando: 'dancing', ginga: 'in a capoeira ginga stance', cabeca: 'hands on the head', abraco: 'hugging' };
+const EMO_EN = { neutro: 'calm expression', feliz: 'smiling', triste: 'sad', raiva: 'angry', surpresa: 'surprised', determinado: 'determined', grito: 'shouting' };
+const BG_EN = { sala: 'a simple Brazilian living room', savana: 'an African savanna with a baobab tree', cidadeantiga: 'an ancient West African city of mud-brick buildings', biblioteca: 'an ancient manuscript library in Timbuktu', palacio: 'the court of an African kingdom', porto: 'a harbor with a slave ship in the background', porao: 'the dark hold of a slave ship', canavial: 'a colonial sugar-cane plantation with a mill', rua: 'a street of a 19th-century Brazilian city', mata: 'dense forest', quilombo: 'a quilombo village among forest and wooden palisades', cortico: 'a 20th-century Brazilian tenement / favela', teatro: 'a theater stage under a spotlight', escola: 'a Brazilian classroom', cidadehoje: 'a present-day Brazilian city street', manifestacao: 'a street protest with placards', estadio: 'a football stadium', roda: 'an outdoor samba and capoeira circle', cozinha: 'a simple kitchen', noite: 'a night sky' };
+const HORA_EN = { dia: 'daylight', tarde: 'late afternoon golden light', noite: 'night' };
+const POSES_CORPO = ['correndo', 'dancando', 'ginga', 'bracos', 'andando', 'abraco'];
+function promptQuadro(chave, p, titulo) {
+  const largo = p.w === 'largo';
+  const pers = (p.pers || []).map(q => `${PESS_EN[q.p] || q.p}, ${POSE_EN[q.pose || 'parado']}, ${EMO_EN[q.emo || 'neutro']}${q.flip ? ', facing left' : ''}`);
+  const close = !largo && (p.pers || []).length <= 2 && (p.bal || []).length && !(p.obj && p.obj.length) && !p.sfx && !(p.pers || []).some(q => POSES_CORPO.includes(q.pose));
+  const comp = close ? 'Medium close-up, head and shoulders, faces in focus' : largo ? 'Wide establishing shot, full figures, characters in the lower two thirds of the frame' : 'Medium shot, full figures';
+  const espaco = largo ? 'Leave the top of the frame uncluttered for captions' : 'Leave the top and bottom of the frame uncluttered for captions';
+  const cena = `Scene: ${BG_EN[p.bg] || p.bg || 'neutral background'}${p.hora ? `, ${HORA_EN[p.hora] || p.hora}` : ''}.`;
+  const tem = manifesto[chave] ? ' ✅' : '';
+  return `### ${chave}${titulo || ''}${tem}\n\n*${p.alt || ''}* · arquivo \`img/hq/${chave}.png\` · ${largo ? '1600×600 (8:3)' : '800×600 (4:3)'}\n\n\`\`\`\n${STYLE}. ${comp}. ${cena}${pers.length ? ' Characters: ' + pers.join('; ') + '.' : ''} ${espaco}. Aspect ratio ${largo ? '8:3' : '4:3'}.\nNegative prompt: ${NEG}.\n\`\`\`\n\n`;
+}
+let pm = `# Prompts para gerar as ilustrações da HQ
+
+Gerado por \`npm run hq:imagens\` a partir do roteiro em \`js/hq.js\`. Os prompts estão em inglês porque os geradores
+de imagem (Midjourney, DALL·E, Stable Diffusion, Flux, Ideogram, Leonardo…) respondem melhor assim; a descrição em português de cada
+quadro está em \`ROTEIRO.md\`. Salve o resultado com o nome indicado em \`img/hq/\` e rode \`npm run hq:imagens\`.
+
+## Como usar
+
+1. Gere primeiro as **fichas dos personagens fixos** (abaixo) e guarde a imagem de referência de cada um. Nos geradores que
+   aceitam imagem de referência (Midjourney \`--cref\`, Flux/SD com IP-Adapter, Leonardo "character reference"), use-a em todos os
+   quadros em que o personagem aparece, para manter a mesma cara.
+2. Copie o prompt do quadro. Se o gerador tiver campo próprio de "negative prompt", cole a linha *Negative prompt* lá; senão, deixe no texto.
+3. Gere em 4:3 (quadro comum) ou 8:3 / 21:9 (quadro largo) e exporte em PNG. Não deixe texto, letras nem balões na imagem: o site desenha isso.
+4. Confira o resultado: anatomia (mãos, olhos), dignidade na representação, coerência histórica das roupas e do cenário.
+
+## Estilo (prefixo comum a todos os prompts)
+
+\`\`\`
+${STYLE}
+Negative prompt: ${NEG}
+\`\`\`
+
+## Fichas dos personagens fixos (referência de aparência)
+
+`;
+for (const id of ['ayo', 'vo', 'zumbi', 'dandara', 'gama', 'carolina', 'machado', 'abdias', 'chiquinha', 'milton', 'lelia', 'conceicao', 'marielle', 'sueli', 'firmina', 'pele']) {
+  pm += `### ${id}\n\n\`\`\`\n${STYLE}. Character reference sheet, front view and three-quarter view, neutral white background, full body and a close-up of the face: ${PESS_EN[id]}, calm expression. Aspect ratio 3:2.\nNegative prompt: ${NEG}.\n\`\`\`\n\n`;
+}
+pm += `## Capa
+
+arquivo \`img/hq/capa.png\` · 2400×1400 (12:7)
+
+\`\`\`
+${STYLE}. Dramatic comic book cover art: a group portrait, waist up, of five Black Brazilian figures looking at the viewer — ${PESS_EN.zumbi} in the center and in front; ${PESS_EN.gama} and ${PESS_EN.carolina} on the left behind him; ${PESS_EN.dandara} and ${PESS_EN.ayo} on the right. Dark background with golden light rays radiating from behind the group. Keep the left third of the frame mostly empty and dark for the title. Aspect ratio 12:7.
+Negative prompt: ${NEG}.
+\`\`\`
+
+`;
+for (const c of HQ.CAPS) {
+  pm += `## Capítulo ${c.n} — ${c.t}\n\n`;
+  c.pags.forEach((pg, pi) => pg.forEach((p, qi) => { pm += promptQuadro(`${c.n}-${pi + 1}-${qi + 1}`, p, ` (cap. ${c.n}, pág. ${pi + 1}, quadro ${qi + 1})`); }));
+}
+pm += `## Cenas da seção "Nossa história"\n\n`;
+FALAS.forEach((p, i) => { pm += promptQuadro(p.id || `fala-${i + 1}`, p); });
+pm += `## Retratos do museu (opcional)\n\narquivo \`img/hq/retratos/<id>.png\` · 600×800 (3:4)\n\n`;
+for (const id of ['dandara', 'firmina']) {
+  pm += `### ${id}\n\n\`\`\`\n${STYLE}. Portrait, head and shoulders, three-quarter view, looking slightly past the viewer, plain light background: ${PESS_EN[id]}, determined expression. Aspect ratio 3:4.\nNegative prompt: ${NEG}.\n\`\`\`\n\n`;
+}
+fs.writeFileSync(path.join(dirImg, 'PROMPTS.md'), pm);
+console.log('prompts -> img/hq/PROMPTS.md');

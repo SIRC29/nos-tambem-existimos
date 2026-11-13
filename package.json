@@ -5,7 +5,8 @@
   "description": "Plataforma educativa sobre consciência negra: HQ, museu digital, quiz, vídeos, linha do tempo e histórias interativas.",
   "type": "module",
   "scripts": {
-    "dev": "node dev/serve.mjs"
+    "dev": "node dev/serve.mjs",
+    "hq:imagens": "node dev/hq-imagens.mjs"
   },
   "engines": { "node": ">=18" }
 }

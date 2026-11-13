@@ -260,6 +260,8 @@ input,select,textarea{font:inherit}
 .hq-capa{position:relative;min-height:100svh;min-height:100vh;display:grid;align-items:center;background:#0C0A09;color:#fff;overflow:hidden;isolation:isolate}
 .hq-capa .arte{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;opacity:.5}
 .hq-capa .arte svg{width:min(1400px,160vw);height:auto}
+.hq-capa .arte.foto{opacity:.85}
+.hq-capa .arte.foto svg{width:100%;height:100%}
 .hq-capa::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(80% 70% at 60% 40%,rgba(84,31,41,.35),rgba(12,10,9,.9) 70%)}
 .hq-capa .wrap{padding-top:120px;padding-bottom:80px}
 .hq-capa .serie{font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ouro2);margin-top:22px}

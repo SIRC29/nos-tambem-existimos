@@ -579,6 +579,17 @@ function sfx(o,W,H){
   return '<text x="'+o.x+'" y="'+o.y+'" text-anchor="middle" font-family="Playfair Display,serif" font-weight="900" font-style="italic" font-size="'+fs+'" fill="'+fill+'" stroke="'+st+'" stroke-width="'+(manga?4:3)+'" paint-order="stroke" transform="rotate('+(o.rot||-8)+' '+o.x+' '+o.y+')" letter-spacing=".04em">'+esc(o.t)+'</text>';
 }
 
+/* ---------- ilustrações prontas (img/hq) ----------
+   Se js/hq-imagens.js lista uma imagem para a chave, ela substitui o desenho gerado.
+   No modo mangá usa-se "<chave>-manga" quando existir; senão a mesma imagem em preto e branco. */
+function imagem(chave){
+  var m=window.HQ_IMG||{}; if(!chave) return null;
+  if(MODO==='manga'&&m[chave+'-manga']) return {src:m[chave+'-manga'],pb:false};
+  if(m[chave]) return {src:m[chave],pb:MODO==='manga'};
+  return null;
+}
+function tagImagem(img,W,H){return '<image href="'+esc(img.src)+'" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice"'+(img.pb?' filter="url(#hq-pb)"':'')+'/>'}
+
 /* ---------- um quadro ---------- */
 var POSES_CORPO=['correndo','dancando','ginga','bracos','andando','abraco'];
 function autoCam(p){
@@ -597,10 +608,21 @@ function enquadrar(p,W,H){
   function baixo(c){ if(!c) return c; var d={}; for(var k in c) d[k]=c[k]; d.pos=(c.pos||'tl').replace('t','b'); return d; }
   return {pers:pers,bal:bal,cap:baixo(p.cap),cap2:baixo(p.cap2)};
 }
-function painelSVG(p,modo){
+function painelSVG(p,modo,chave){
   var old=MODO; if(modo) MODO=modo;
   var W=p.w==='largo'?800:400, H=300, s='';
-  var enq=enquadrar(p,W,H);
+  var enq=enquadrar(p,W,H), img=imagem(p.id||chave);
+  if(img){
+    // ilustração pronta: só balões, legendas e onomatopeias são desenhados por cima
+    s+=tagImagem(img,W,H);
+    if(p.sfx) s+=sfx(p.sfx,W,H);
+    var cx2=[]; if(enq.cap) cx2.push(legendaGeo(enq.cap,W,H)); if(enq.cap2) cx2.push(legendaGeo(enq.cap2,W,H));
+    for(var b2=0;b2<enq.bal.length;b2++) s+=balao(enq.bal[b2],enq.pers,W,H,cx2);
+    if(enq.cap) s+=legenda(enq.cap,W,H);
+    if(enq.cap2) s+=legenda(enq.cap2,W,H);
+    MODO=old;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(p.alt||'Quadro da história em quadrinhos')+'">'+s+'</svg>';
+  }
   var bg=BG[p.bg]||BG.noite; s+=bg(W,H,p.hora||'dia');
   var fxs=p.fx||[]; for(var i=0;i<fxs.length;i++) if(fxs[i]!=='vinheta') s+=fx(fxs[i],W,H);
   var objs=p.obj||[]; for(var j=0;j<objs.length;j++){var ob=objs[j];if(OBJ[ob[0]])s+=OBJ[ob[0]].apply(null,ob.slice(1));}
@@ -629,6 +651,7 @@ function defs(){
     d+=hx('xL',4.4,'#F3EBDD',.5,false)+hx('xS',3,'#EFE6D4',.6,false)+hx('xM',3.4,'#E6D9C0',1,false)+hx('xD',3.6,'#D2C2A2',.95,true)+hx('xX',3.2,'#9C886A',1.1,true);
     d+=dt('tX',3.4,1.5)+dt('tD',3.6,1.3)+dt('tM',3.6,1)+dt('tS',3.4,.75)+dt('tL',3.6,.6);
   }
+  d+='<filter id="hq-pb"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.15" intercept="-.06"/><feFuncG type="linear" slope="1.15" intercept="-.06"/><feFuncB type="linear" slope="1.15" intercept="-.06"/></feComponentTransfer></filter>';
   d+='<radialGradient id="hq-vinheta" cx="50%" cy="50%" r="70%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".55"/></radialGradient>';
   return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+d+'</defs></svg>';
 }
@@ -637,6 +660,8 @@ function defs(){
 function capaSVG(modo){
   var old=MODO; MODO=modo||'hq';
   var W=1200,H=700,s='';
+  var img=imagem('capa');
+  if(img){ MODO=old; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+tagImagem(img,W,H)+'</svg>'; }
   s+=rect(0,0,W,H,MODO==='manga'?'#fff':'=#0C0A09');
   var cx=W*0.72,cy=H*0.42,n=72;for(var r=0;r<n;r++){var a=r/n*Math.PI*2,r1=120+(r%3)*30,r2=1400;s+=line(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1,cx+Math.cos(a)*r2,cy+Math.sin(a)*r2,MODO==='manga'?'#000':'=#C6A46A',r%2?1:2.2,' opacity="'+(MODO==='manga'?'.8':'.38')+'"');}
   // galeria de rostos: bustos em escala grande, Zumbi ao centro e à frente
@@ -831,7 +856,7 @@ function setModo(m,salvar){
 function progresso(){return LS('hq-prog')||{}}
 function marcar(c,p){var pr=progresso();pr.cap=c;pr.pag=p;pr.lidos=pr.lidos||{};pr.lidos[c]=Math.max(pr.lidos[c]||0,p+1);LS('hq-prog',pr);}
 function desenharCapa(){
-  if(!el.capaArte) return; el.capaArte.innerHTML=capaSVG(est.modo);
+  if(!el.capaArte) return; el.capaArte.innerHTML=capaSVG(est.modo); var o=MODO; MODO=est.modo; el.capaArte.classList.toggle('foto',!!imagem('capa')); MODO=o;
   var pr=progresso(); var cont=q('hq-continuar'); if(cont){ if(pr.cap!=null){cont.hidden=false;cont.textContent='Continuar: cap. '+(pr.cap+1)+', página '+(pr.pag+1);} else cont.hidden=true; }
 }
 function desenharCapitulos(){
@@ -863,7 +888,7 @@ function cartao(c){
 }
 function desenhar(volta){
   var c=CAPS[est.cap], pg=c.pags[est.pag], h='';
-  for(var i=0;i<pg.length;i++){var p=pg[i]; h+='<div class="painel'+(p.w==='largo'?' largo':'')+'">'+painelSVG(p,est.modo)+'</div>';}
+  for(var i=0;i<pg.length;i++){var p=pg[i]; h+='<div class="painel'+(p.w==='largo'?' largo':'')+'">'+painelSVG(p,est.modo,(est.cap+1)+'-'+(est.pag+1)+'-'+(i+1))+'</div>';}
   el.pal.innerHTML='<div class="pagina'+(est.modo==='manga'?' manga':'')+(volta?' volta':'')+'">'+h+'</div>';
   var fim=est.pag===c.pags.length-1;
   if(fim){ var ult=est.cap===CAPS.length-1; el.pal.innerHTML+='<div class="hq-fim"><h2>'+(ult?'Fim da história. Não da luta.':'Fim do capítulo '+c.n)+'</h2><p>'+(ult?'Obrigado por ler. A história continua com você: explore o museu, teste o que aprendeu no quiz e conheça as fontes.':'Próximo: '+esc(CAPS[est.cap+1].t)+'.')+'</p><div class="acoes">'+(ult?'<a class="btn" href="#museu">Entrar no museu</a><a class="btn linha" href="#quiz">Fazer o quiz</a>':'<button class="btn" type="button" data-prox-cap>Próximo capítulo <span class="seta">→</span></button>')+'<button class="btn linha" type="button" data-sair>Todos os capítulos</button></div></div>'; }
@@ -906,5 +931,5 @@ function init(){
   var tx=null; el.pal.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true}); el.pal.addEventListener('touchend',function(e){ if(tx==null) return; var dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>60){ if(dx<0) proximo(); else anterior(); } },{passive:true});
 }
 
-window.HQ={CAPS:CAPS,painelSVG:painelSVG,capaSVG:capaSVG,defs:defs,rota:rota,init:init,setModo:setModo,modo:function(){return est.modo},pessoa:pessoa,F:function(m,fn){var o=MODO;MODO=m||'hq';var r=fn();MODO=o;return r}};
+window.HQ={CAPS:CAPS,PERS:PERS,POSES:POSES,painelSVG:painelSVG,capaSVG:capaSVG,imagem:imagem,defs:defs,rota:rota,init:init,setModo:setModo,modo:function(){return est.modo},pessoa:pessoa,F:function(m,fn){var o=MODO;MODO=m||'hq';var r=fn();MODO=o;return r}};
 })();

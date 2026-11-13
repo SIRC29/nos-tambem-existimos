@@ -58,7 +58,7 @@ var MUSEU=(function(){
   PESSOAS.forEach(function(p){pessoas[p.id]=p});
   lista=ORDEM.filter(function(id){return pessoas[id]});
   function periodo(p){ if(p.periodo) return p.periodo; var b=p.birth?p.birth.y:null, d=p.death?p.death.y:null; if(b==null&&d==null) return 'datas não conhecidas'; return (b!=null?b:'?')+' – '+(d!=null?d:'hoje'); }
-  function foto(p,classe){ if(p.ilus&&window.HQ){ return '<svg viewBox="0 0 300 400" aria-hidden="true"><rect width="300" height="400" fill="#F7F1E6"/>'+HQ.F('hq',function(){return HQ.pessoa(p.ilus,{x:150,y:175+176*2.9,s:2.9,pose:'parado',emo:'determinado',prop:null})})+'</svg>'; } return '<img src="img/'+p.id+'.jpg" alt="'+esc(p.label)+'" loading="lazy"'+(p.pos?' style="object-position:'+p.pos+'"':'')+'>'; }
+  function foto(p,classe){ var pr=window.HQ_IMG&&window.HQ_IMG['retrato-'+p.id]; if(pr) return '<img src="'+esc(pr)+'" alt="'+esc(p.label)+'" loading="lazy">'; if(p.ilus&&window.HQ){ return '<svg viewBox="0 0 300 400" aria-hidden="true"><rect width="300" height="400" fill="#F7F1E6"/>'+HQ.F('hq',function(){return HQ.pessoa(p.ilus,{x:150,y:175+176*2.9,s:2.9,pose:'parado',emo:'determinado',prop:null})})+'</svg>'; } return '<img src="img/'+p.id+'.jpg" alt="'+esc(p.label)+'" loading="lazy"'+(p.pos?' style="object-position:'+p.pos+'"':'')+'>'; }
   function cats(p){return (EXTRA[p.id]&&EXTRA[p.id].cats)||[]}
   function visivel(p){ var x=EXTRA[p.id]||{}; if(filtro!=='Todas'&&cats(p).indexOf(filtro)<0) return false; if(!busca) return true; var t=(p.label+' '+p.desc+' '+(p.occupationLabels||[]).join(' ')+' '+(x.cat||'')+' '+(p.birthplaceLabel||'')).toLowerCase(); return busca.split(/\s+/).every(function(w){return t.indexOf(w)>=0}); }
   function grade(){
@@ -287,20 +287,20 @@ var VIDEOS=(function(){
 (function(){
   if(!window.HQ) return;
   var A=.75, CENAS_FALAS=[
-    {bg:'teatro',alt:'Uma atriz negra no centro do palco, sob a luz',pers:[{p:'atriz',x:200,y:300,s:.95,pose:'bracos',emo:'feliz'},{p:'ayo',x:330,y:296,s:.6,pose:'punho',emo:'feliz',flip:true}]},
-    {bg:'savana',hora:'tarde',alt:'Um sábio mostra um manuscrito a Ayo diante de um baobá',pers:[{p:'sabio',x:140,y:296,s:A,pose:'segurar',emo:'feliz'},{p:'ayo',x:300,y:296,s:A,pose:'parado',emo:'surpresa',flip:true}]},
-    {bg:'cidadehoje',alt:'Lélia Gonzalez, Sueli Carneiro e Conceição Evaristo lado a lado',pers:[{p:'lelia',x:90,y:296,s:A,pose:'apontar',emo:'determinado'},{p:'sueli',x:200,y:296,s:A,pose:'parado',emo:'feliz'},{p:'conceicao',x:310,y:296,s:A,pose:'segurar',emo:'feliz',flip:true}]},
-    {bg:'escola',alt:'Na sala de aula, Ayo se posiciona diante de um comentário racista',pers:[{p:'colega4',x:110,y:296,s:A,pose:'apontar',emo:'raiva'},{p:'colega3',x:230,y:296,s:A,pose:'boca',emo:'triste'},{p:'ayo',x:330,y:296,s:A,pose:'punho',emo:'determinado',flip:true}],bal:[{de:2,x:300,y:70,t:'Isso não é piada. É ofensa.'}]},
-    {bg:'roda',hora:'tarde',alt:'Roda de samba e capoeira',obj:[['tambor',70,296,.8]],pers:[{p:'sambista',x:170,y:296,s:A,pose:'dancando',emo:'feliz'},{p:'capoeirista',x:300,y:300,s:A,pose:'ginga',emo:'feliz',flip:true}]},
-    {bg:'escola',alt:'Uma professora e uma criança diante do quadro',pers:[{p:'professora',x:120,y:296,s:A,pose:'apontar',emo:'feliz'},{p:'crianca',x:250,y:296,s:.6,pose:'bracos',emo:'feliz',flip:true},{p:'colega2',x:330,y:296,s:.6,pose:'punho',emo:'feliz',flip:true}]},
-    {bg:'manifestacao',alt:'Ayo e colegas erguem o punho numa manifestação',pers:[{p:'manif1',x:120,y:296,s:A,pose:'punho',emo:'determinado',cartaz:'NÓS|EXISTIMOS'},{p:'ayo',x:250,y:296,s:A,pose:'punho',emo:'feliz'},{p:'manif3',x:340,y:296,s:A,pose:'punho',emo:'feliz',flip:true,cartaz:'RESPEITO'}]}
+    {id:'fala-1',bg:'teatro',alt:'Uma atriz negra no centro do palco, sob a luz',pers:[{p:'atriz',x:200,y:300,s:.95,pose:'bracos',emo:'feliz'},{p:'ayo',x:330,y:296,s:.6,pose:'punho',emo:'feliz',flip:true}]},
+    {id:'fala-2',bg:'savana',hora:'tarde',alt:'Um sábio mostra um manuscrito a Ayo diante de um baobá',pers:[{p:'sabio',x:140,y:296,s:A,pose:'segurar',emo:'feliz'},{p:'ayo',x:300,y:296,s:A,pose:'parado',emo:'surpresa',flip:true}]},
+    {id:'fala-3',bg:'cidadehoje',alt:'Lélia Gonzalez, Sueli Carneiro e Conceição Evaristo lado a lado',pers:[{p:'lelia',x:90,y:296,s:A,pose:'apontar',emo:'determinado'},{p:'sueli',x:200,y:296,s:A,pose:'parado',emo:'feliz'},{p:'conceicao',x:310,y:296,s:A,pose:'segurar',emo:'feliz',flip:true}]},
+    {id:'fala-4',bg:'escola',alt:'Na sala de aula, Ayo se posiciona diante de um comentário racista',pers:[{p:'colega4',x:110,y:296,s:A,pose:'apontar',emo:'raiva'},{p:'colega3',x:230,y:296,s:A,pose:'boca',emo:'triste'},{p:'ayo',x:330,y:296,s:A,pose:'punho',emo:'determinado',flip:true}],bal:[{de:2,x:300,y:70,t:'Isso não é piada. É ofensa.'}]},
+    {id:'fala-5',bg:'roda',hora:'tarde',alt:'Roda de samba e capoeira',obj:[['tambor',70,296,.8]],pers:[{p:'sambista',x:170,y:296,s:A,pose:'dancando',emo:'feliz'},{p:'capoeirista',x:300,y:300,s:A,pose:'ginga',emo:'feliz',flip:true}]},
+    {id:'fala-6',bg:'escola',alt:'Uma professora e uma criança diante do quadro',pers:[{p:'professora',x:120,y:296,s:A,pose:'apontar',emo:'feliz'},{p:'crianca',x:250,y:296,s:.6,pose:'bracos',emo:'feliz',flip:true},{p:'colega2',x:330,y:296,s:.6,pose:'punho',emo:'feliz',flip:true}]},
+    {id:'fala-7',bg:'manifestacao',alt:'Ayo e colegas erguem o punho numa manifestação',pers:[{p:'manif1',x:120,y:296,s:A,pose:'punho',emo:'determinado',cartaz:'NÓS|EXISTIMOS'},{p:'ayo',x:250,y:296,s:A,pose:'punho',emo:'feliz'},{p:'manif3',x:340,y:296,s:A,pose:'punho',emo:'feliz',flip:true,cartaz:'RESPEITO'}]}
   ];
   $$('.fala figure[data-cena]').forEach(function(f){var c=CENAS_FALAS[+f.getAttribute('data-cena')]; if(c) f.innerHTML=HQ.painelSVG(c,'hq');});
 })();
 
 /* ============ INÍCIO: prévia da HQ ============ */
 (function(){
-  var q=$('#hq-previa'); if(q&&window.HQ) q.innerHTML=HQ.painelSVG(HQ.CAPS[2].pags[0][1],'hq');
+  var q=$('#hq-previa'); if(q&&window.HQ) q.innerHTML=HQ.painelSVG(HQ.CAPS[2].pags[0][1],'hq','3-1-2');
   var t=$('#videos-home-temas'); if(t) t.innerHTML=VIDEO_TEMAS.slice(0,6).map(function(x,i){return '<a class="chip" href="#videos/'+i+'">'+esc(x.t)+'</a>'}).join('');
 })();
 
